@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework 6: Modes of Convergence &amp; Bayesian Statistical Inference</title>
+    <meta name="description"
+        content="Interactive analysis of modes of convergence in probability theory (a.s., L2, P, d), LLN, CLT, sqrt(n) variance additivity, conditional probability, and Bayes' Theorem updating.">
+    <link rel="stylesheet" href="style/style.css">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <a href="../index.html" class="back-link" title="Back to main index">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Index</span>
+                </a>
+                <h1>Homework 6: Modes of Convergence &amp; Bayesian Statistical Inference</h1>
+                <p class="subtitle">Almost sure, L&sup2;, in-probability &amp; distributional convergence (LLN, CLT, &radic;n scaling) and Bayes' Theorem updating</p>
+            </div>
+            <div>
+                <button id="btn-help" class="btn btn-secondary" type="button">? Theoretical Guide</button>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="nav-tabs" aria-label="Homework sections">
+            <button class="tab-btn active" data-tab="pane-ex1" type="button">
+                Part 1: Modes of Convergence, LLN, CLT &amp; &radic;n
+            </button>
+            <button class="tab-btn" data-tab="pane-ex2" type="button">
+                Part 2: Conditional Probability &amp; Bayesian Inference
+            </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- PART 1: MODES OF CONVERGENCE, LLN, CLT & SQRT(N)          -->
+        <!-- ========================================================= -->
+        <section id="pane-ex1" class="tab-pane active">
+            <div class="layout">
+                <aside class="sidebar">
+                    <div class="card">
+                        <h3>Stochastic Sequence &amp; Simulation</h3>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="select-scenario">Stochastic Sequence / Counterexample:</label>
+                            </div>
+                            <select id="select-scenario" class="select-input">
+                                <option value="iid_bernoulli" selected>i.i.d. Sample Mean — Bernoulli(p = 0.35)</option>
+                                <option value="iid_exp">i.i.d. Sample Mean — Exponential(&lambda; = 1)</option>
+                                <option value="typewriter">Typewriter Sequence (P &amp; L&sup2; hold, a.s. fails)</option>
+                                <option value="rare_spike">Rare Giant Spike (a.s. &amp; P hold, L&sup2; fails)</option>
+                                <option value="sign_flip">Alternating Sign (-1)&#8319;Z (only d holds)</option>
+                                <option value="correlated">Equicorrelated Mean (Cov = &rho; breaks 1/&radic;n)</option>
+                            </select>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-max-n">Maximum Sample Size (n):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-max-n" min="20" max="1000" step="10" value="300">
+                                <input type="number" id="input-max-n" min="20" max="1000" step="10" value="300">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-paths">Monte Carlo Sample Paths (M):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-paths" min="50" max="800" step="25" value="300">
+                                <input type="number" id="input-paths" min="50" max="800" step="25" value="300">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-eps">Tolerance Band (&epsilon;):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-eps" min="0.02" max="0.50" step="0.02" value="0.10">
+                                <input type="number" id="input-eps" min="0.02" max="0.50" step="0.02" value="0.10">
+                            </div>
+                        </div>
+
+                        <div class="input-row" id="row-rho">
+                            <div class="input-header">
+                                <label for="input-rho">Pairwise Correlation (&rho;):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-rho" min="0.00" max="0.80" step="0.05" value="0.30">
+                                <input type="number" id="input-rho" min="0.00" max="0.80" step="0.05" value="0.30">
+                            </div>
+                        </div>
+
+                        <button id="btn-run-ex1" class="btn btn-primary btn-full" type="button">
+                            Run / Resimulate Paths
+                        </button>
+
+                        <div class="preset-group">
+                            <button class="btn-chip" data-conv-preset="iid_bernoulli" type="button">i.i.d. LLN &amp; CLT</button>
+                            <button class="btn-chip" data-conv-preset="typewriter" type="button">L&sup2; &nrightarrow; a.s.</button>
+                            <button class="btn-chip" data-conv-preset="rare_spike" type="button">a.s. &nrightarrow; L&sup2;</button>
+                            <button class="btn-chip" data-conv-preset="sign_flip" type="button">d &nrightarrow; P</button>
+                            <button class="btn-chip" data-conv-preset="correlated" type="button">Correlated (&rho; &gt; 0)</button>
+                        </div>
+                    </div>
+
+                    <div class="card card-accent">
+                        <h3>Mode Convergence Status</h3>
+                        <p class="small-text" id="conv-notes">-</p>
+                        <div class="formula-box" id="conv-formula">-</div>
+                        <table class="stats-table">
+                            <tbody>
+                                <tr>
+                                    <td>Almost Sure (a.s.):</td>
+                                    <td id="status-as">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Mean-Square (L&sup2;):</td>
+                                    <td id="status-l2">-</td>
+                                </tr>
+                                <tr>
+                                    <td>In Probability (P):</td>
+                                    <td id="status-prob">-</td>
+                                </tr>
+                                <tr>
+                                    <td>In Distribution (d):</td>
+                                    <td id="status-dist">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Effective Sample Size n<sub>eff</sub>(&rho;):</td>
+                                    <td id="diag-neff">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </aside>
+
+                <main class="content">
+                    <!-- Metrics Bar -->
+                    <div class="metrics-bar">
+                        <div class="metric-card">
+                            <span class="metric-label">P(|X<sub>n</sub> &minus; X| &gt; &epsilon;) at n</span>
+                            <span class="metric-value" id="m1-prob">-</span>
+                            <span class="metric-sub" id="m1-prob-sub">Convergence in probability</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Mean-Square Error E[(X<sub>n</sub> &minus; X)&sup2;]</span>
+                            <span class="metric-value" id="m1-mse">-</span>
+                            <span class="metric-sub" id="m1-mse-sub">L&sup2; convergence</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Tail Sup |X<sub>k</sub> &minus; X| (k &ge; n/2)</span>
+                            <span class="metric-value" id="m1-tailsup">-</span>
+                            <span class="metric-sub" id="m1-tailsup-sub">Pathwise a.s. check</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Distribution Fit (KS Dist)</span>
+                            <span class="metric-value" id="m1-dist">-</span>
+                            <span class="metric-sub" id="m1-dist-sub">Limiting CDF vs empirical</span>
+                        </div>
+                    </div>
+
+                    <!-- 2x2 Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Sample Trajectories X<sub>n</sub>(&omega;) &amp; &plusmn;&epsilon; Band</h4>
+                                <span class="chart-tag">Pathwise (a.s.) View</span>
+                            </div>
+                            <div id="chart-conv-paths" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Convergence in Probability &amp; Mean-Square (L&sup2;)</h4>
+                                <span class="chart-tag">P(|X<sub>n</sub>&minus;X|&gt;&epsilon;) &amp; MSE</span>
+                            </div>
+                            <div id="chart-conv-prob-l2" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Convergence in Distribution (CLT / Limiting CDF)</h4>
+                                <span class="chart-tag">F<sub>n</sub>(x) &rarr; F<sub>X</sub>(x)</span>
+                            </div>
+                            <div id="chart-conv-dist" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Why &radic;n Appears: Variance Additivity &amp; Rescaling</h4>
+                                <div class="view-pills">
+                                    <button class="pill-btn active" data-sqrtn-view="decay" type="button">1/&radic;n vs Correlated &rho;</button>
+                                    <button class="pill-btn" data-sqrtn-view="rescale" type="button">n<sup>&alpha;</sup>(X&#772;<sub>n</sub> &minus; &mu;) Regimes</button>
+                                </div>
+                            </div>
+                            <div id="chart-conv-sqrtn" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Matrix Table -->
+                    <div class="card">
+                        <h3>Formal Comparison of the Four Main Modes of Convergence</h3>
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mode</th>
+                                        <th>Notation</th>
+                                        <th>Formal Definition</th>
+                                        <th>Implies / Does Not Imply</th>
+                                        <th>Role in LLN, CLT &amp; Statistics</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Almost Sure</strong></td>
+                                        <td class="mono">X<sub>n</sub> &rarr;<sup>a.s.</sup> X</td>
+                                        <td class="mono">P({&omega; : lim<sub>n&rarr;&infin;</sub> X<sub>n</sub>(&omega;) = X(&omega;)}) = 1</td>
+                                        <td><strong>Implies:</strong> P and d.<br><strong>Does NOT imply:</strong> L&sup2; (Rare Spike).</td>
+                                        <td><strong>Strong LLN (Kolmogorov):</strong> sample paths converge for almost every &omega;; Glivenko-Cantelli empirical CDF convergence.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Mean-Square (L&sup2;)</strong></td>
+                                        <td class="mono">X<sub>n</sub> &rarr;<sup>L&sup2;</sup> X</td>
+                                        <td class="mono">lim<sub>n&rarr;&infin;</sub> E[(X<sub>n</sub> &minus; X)&sup2;] = 0</td>
+                                        <td><strong>Implies:</strong> P (via Markov/Chebyshev) and d.<br><strong>Does NOT imply:</strong> a.s. (Typewriter).</td>
+                                        <td><strong>MSE Consistency:</strong> Bias&sup2; + Var &rarr; 0; yields L&sup2;-LLN when Var(X&#772;<sub>n</sub>) = &sigma;&sup2;/n &rarr; 0; foundational in Hilbert-space estimation.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>In Probability</strong></td>
+                                        <td class="mono">X<sub>n</sub> &rarr;<sup>P</sup> X</td>
+                                        <td class="mono">&forall;&epsilon;&gt;0, lim<sub>n&rarr;&infin;</sub> P(|X<sub>n</sub> &minus; X| &gt; &epsilon;) = 0</td>
+                                        <td><strong>Implies:</strong> d (and a.s. along a subsequence).<br><strong>Does NOT imply:</strong> a.s. or L&sup2;.</td>
+                                        <td><strong>Weak LLN (Khinchin):</strong> weak consistency of estimators (&theta;&#770;<sub>n</sub> &rarr;<sup>P</sup> &theta;); Continuous Mapping &amp; Slutsky's Theorem.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>In Distribution</strong></td>
+                                        <td class="mono">X<sub>n</sub> &rarr;<sup>d</sup> X</td>
+                                        <td class="mono">lim<sub>n&rarr;&infin;</sub> F<sub>n</sub>(x) = F<sub>X</sub>(x) at continuity pts</td>
+                                        <td><strong>Implies:</strong> P only when limit X = c is constant.<br><strong>Does NOT imply:</strong> P, L&sup2;, or a.s. (Alternating Sign).</td>
+                                        <td><strong>Central Limit Theorem (CLT):</strong> &radic;n(X&#772;<sub>n</sub> &minus; &mu;)/&sigma; &rarr;<sup>d</sup> N(0, 1); Delta Method; asymptotic CIs &amp; Wald/Chi-square tests.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Theoretical Explanations -->
+                    <div class="conclusion-card">
+                        <h3>Theoretical Analysis: Modes of Convergence, LLN/CLT &amp; the &radic;n Law</h3>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>1. Hierarchy of Modes &amp; Active Scenario Diagnosis</span>
+                                <span class="badge" id="badge-ex1-scenario">Active Simulation</span>
+                            </h4>
+                            <div class="implication-diagram">
+                                <span class="imp-pill">L&sup2; (Mean-Square)</span>
+                                <span class="imp-arrow">&rArr;</span>
+                                <span class="imp-pill">P (In Probability)</span>
+                                <span class="imp-arrow">&rArr;</span>
+                                <span class="imp-pill">d (In Distribution)</span>
+                                <span style="margin-left: 10px; color: #555;">|</span>
+                                <span class="imp-pill">a.s. (Almost Sure)</span>
+                                <span class="imp-arrow">&rArr;</span>
+                                <span class="imp-pill">P (In Probability)</span>
+                                <span style="margin-left: 10px; color: #900000; font-weight: 700;">L&sup2; &nLeftrightarrow; a.s.</span>
+                            </div>
+                            <p id="ex1-analysis-modes">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>2. Respective Roles in LLN, CLT &amp; Key Statistical Theorems</span>
+                                <span class="badge">WLLN / SLLN / CLT / Slutsky</span>
+                            </h4>
+                            <p id="ex1-analysis-theorems">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>3. Why &radic;n Appears Everywhere: Variance Additivity &amp; Independence</span>
+                                <span class="badge">Var(&Sigma; X<sub>i</sub>) = n&sigma;&sup2; &rArr; SD(X&#772;<sub>n</sub>) = &sigma;/&radic;n</span>
+                            </h4>
+                            <p id="ex1-analysis-sqrtn">-</p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PART 2: CONDITIONAL PROBABILITY & BAYESIAN INFERENCE      -->
+        <!-- ========================================================= -->
+        <section id="pane-ex2" class="tab-pane">
+            <div class="layout">
+                <aside class="sidebar">
+                    <div class="card">
+                        <h3>Bayesian Model &amp; Evidence</h3>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="select-bayes-model">Inference Model:</label>
+                            </div>
+                            <select id="select-bayes-model" class="select-input">
+                                <option value="beta_binomial" selected>Beta-Binomial (Proportion &theta; &isin; [0, 1])</option>
+                                <option value="normal_normal">Normal-Normal (Unknown Mean &mu;)</option>
+                                <option value="discrete_bayes">Discrete Hypotheses (Base-Rate &amp; Sequential)</option>
+                            </select>
+                        </div>
+
+                        <!-- Beta-Binomial Controls -->
+                        <div id="params-beta">
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-alpha0">Prior Shape &alpha;<sub>0</sub> (Pseudo-successes):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-alpha0" min="0.5" max="40" step="0.5" value="2">
+                                    <input type="number" id="input-alpha0" min="0.5" max="200" step="0.5" value="2">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-beta0">Prior Shape &beta;<sub>0</sub> (Pseudo-failures):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-beta0" min="0.5" max="40" step="0.5" value="8">
+                                    <input type="number" id="input-beta0" min="0.5" max="200" step="0.5" value="8">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-bb-n">Observed Trials (n):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-bb-n" min="1" max="200" step="1" value="20">
+                                    <input type="number" id="input-bb-n" min="1" max="1000" step="1" value="20">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-bb-k">Observed Successes (k &le; n):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-bb-k" min="0" max="200" step="1" value="12">
+                                    <input type="number" id="input-bb-k" min="0" max="1000" step="1" value="12">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Normal-Normal Controls -->
+                        <div id="params-normal" style="display: none;">
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-mu0">Prior Mean (&mu;<sub>0</sub>):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-mu0" min="-10" max="10" step="0.2" value="0">
+                                    <input type="number" id="input-mu0" min="-50" max="50" step="0.1" value="0">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-tau0">Prior Std Dev (&tau;<sub>0</sub>):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-tau0" min="0.2" max="10" step="0.1" value="1.5">
+                                    <input type="number" id="input-tau0" min="0.1" max="50" step="0.1" value="1.5">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-xbar">Sample Mean (x&#772;):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-xbar" min="-10" max="10" step="0.2" value="2.5">
+                                    <input type="number" id="input-xbar" min="-50" max="50" step="0.1" value="2.5">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-sigma">Known Data Std Dev (&sigma;):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-sigma" min="0.5" max="10" step="0.1" value="2.0">
+                                    <input type="number" id="input-sigma" min="0.1" max="50" step="0.1" value="2.0">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-nn-n">Sample Size (n):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-nn-n" min="1" max="200" step="1" value="16">
+                                    <input type="number" id="input-nn-n" min="1" max="1000" step="1" value="16">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Discrete Bayes Controls -->
+                        <div id="params-discrete" style="display: none;">
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-prior-h1">Prior Prevalence P(H<sub>1</sub>):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-prior-h1" min="0.001" max="0.90" step="0.005" value="0.01">
+                                    <input type="number" id="input-prior-h1" min="0.001" max="0.99" step="0.005" value="0.01">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-sens">Sensitivity P(+ | H<sub>1</sub>):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-sens" min="0.50" max="0.999" step="0.01" value="0.95">
+                                    <input type="number" id="input-sens" min="0.05" max="0.999" step="0.01" value="0.95">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-fpr">False Positive Rate P(+ | H<sub>0</sub>):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-fpr" min="0.005" max="0.40" step="0.005" value="0.05">
+                                    <input type="number" id="input-fpr" min="0.001" max="0.90" step="0.005" value="0.05">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-pos-tests">Positive Tests Observed (+):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-pos-tests" min="0" max="8" step="1" value="2">
+                                    <input type="number" id="input-pos-tests" min="0" max="20" step="1" value="2">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <div class="input-header">
+                                    <label for="input-neg-tests">Negative Tests Observed (&minus;):</label>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" id="range-neg-tests" min="0" max="8" step="1" value="0">
+                                    <input type="number" id="input-neg-tests" min="0" max="20" step="1" value="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="btn-run-ex2" class="btn btn-primary btn-full" type="button">
+                            Update Posterior Distribution
+                        </button>
+
+                        <div class="preset-group">
+                            <button class="btn-chip" data-bayes-preset="uniform_small" type="button">Uniform Small-n</button>
+                            <button class="btn-chip" data-bayes-preset="prior_conflict" type="button">Strong Prior Conflict</button>
+                            <button class="btn-chip" data-bayes-preset="large_n" type="button">Large-n Dominance</button>
+                            <button class="btn-chip" data-bayes-preset="normal_shrink" type="button">Normal Shrinkage</button>
+                            <button class="btn-chip" data-bayes-preset="base_rate" type="button">Base-Rate Fallacy</button>
+                        </div>
+                    </div>
+
+                    <div class="card card-accent">
+                        <h3>Bayes' Theorem Decomposition</h3>
+                        <div class="formula-box" id="bayes-formula-box">p(&theta; | D) &propto; p(D | &theta;) &middot; p(&theta;)</div>
+                        <p class="small-text" id="bayes-summary-notes">-</p>
+                        <table class="stats-table">
+                            <tbody>
+                                <tr>
+                                    <td>Prior Weight (w<sub>0</sub>):</td>
+                                    <td id="diag-prior-weight">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Data Weight (w<sub>D</sub>):</td>
+                                    <td id="diag-data-weight">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Posterior Parameters:</td>
+                                    <td id="diag-post-params">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Evidence / Bayes Factor:</td>
+                                    <td id="diag-bayes-factor">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </aside>
+
+                <main class="content">
+                    <!-- Metrics Bar -->
+                    <div class="metrics-bar">
+                        <div class="metric-card">
+                            <span class="metric-label">Prior Summary</span>
+                            <span class="metric-value" id="m2-prior">-</span>
+                            <span class="metric-sub" id="m2-prior-sub">Before observing data</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Likelihood / MLE</span>
+                            <span class="metric-value" id="m2-lik">-</span>
+                            <span class="metric-sub" id="m2-lik-sub">Pure data information</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Posterior Summary</span>
+                            <span class="metric-value" id="m2-post">-</span>
+                            <span class="metric-sub" id="m2-post-sub">Updated belief</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">95% Credible Interval / Odds</span>
+                            <span class="metric-value" id="m2-ci">-</span>
+                            <span class="metric-sub" id="m2-ci-sub">Posterior uncertainty</span>
+                        </div>
+                    </div>
+
+                    <!-- 2x2 Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Prior, Likelihood &amp; Posterior Triad</h4>
+                                <span class="chart-tag">Posterior &propto; Likelihood &times; Prior</span>
+                            </div>
+                            <div id="chart-bayes-triad" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Sequential Bayesian Updating</h4>
+                                <span class="chart-tag">Yesterday's Posterior = Today's Prior</span>
+                            </div>
+                            <div id="chart-bayes-sequential" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Prior Sensitivity Analysis</h4>
+                                <span class="chart-tag">Impact of Prior Choice</span>
+                            </div>
+                            <div id="chart-bayes-sensitivity" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Sample Size Growth (Data Overwhelming Prior)</h4>
+                                <span class="chart-tag">Bernstein-von Mises Effect</span>
+                            </div>
+                            <div id="chart-bayes-n-effect" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <!-- Applications, Advantages & Limitations Table -->
+                    <div class="card">
+                        <h3>Prior &amp; Likelihood Choices: Applications, Advantages, Limitations &amp; Impact</h3>
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Component / Choice</th>
+                                        <th>Typical Applications</th>
+                                        <th>Advantages</th>
+                                        <th>Limitations &amp; Risks</th>
+                                        <th>Influence on Conclusions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Weak / Uninformative Prior</strong><br><span class="mono">Beta(1,1), N(0, &tau;&sup2;&gg;1)</span></td>
+                                        <td>Exploratory studies, A/B tests, benchmarks with no strong domain baseline.</td>
+                                        <td>Lets likelihood dominate; minimal subjective bias; posterior mode &approx; MLE.</td>
+                                        <td>Not invariant under nonlinear reparameterization (except Jeffreys).</td>
+                                        <td>Wide credible intervals at small n; conclusions align closely with frequentist MLE.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Jeffreys Invariant Prior</strong><br><span class="mono">p(&theta;) &propto; &radic;I(&theta;)</span></td>
+                                        <td>Objective Bayesian inference, binomial rates Beta(0.5, 0.5), scale parameters.</td>
+                                        <td>Parameterization-invariant via Fisher information; boundary-regularized.</td>
+                                        <td>Can become improper in multi-parameter models if not checked carefully.</td>
+                                        <td>Pulls small-n estimates slightly away from 0/1 boundaries without strong bias.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Conjugate Informative Prior</strong><br><span class="mono">Beta(&alpha;<sub>0</sub>,&beta;<sub>0</sub>), N(&mu;<sub>0</sub>,&tau;<sub>0</sub>&sup2;)</span></td>
+                                        <td>Clinical trials, spam/intrusion detection, online telemetry, sequential A/B testing.</td>
+                                        <td>Closed-form posterior; exact pseudo-count interpretation; trivial sequential updating.</td>
+                                        <td>Strong/misplaced priors resist small datasets; limited to exponential-family forms.</td>
+                                        <td>Acts as L&sup2;/pseudo-count regularization (shrinkage toward &mu;<sub>0</sub>); large n overrides it.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Dogmatic / Zero-Support Prior</strong><br><span class="mono">p(&theta;) = 0 on region</span></td>
+                                        <td>Physical constraints (&theta; &isin; [0, 1]), hard domain boundaries.</td>
+                                        <td>Enforces exact physical or logical constraints automatically.</td>
+                                        <td><strong>Cromwell's Rule violation:</strong> no amount of data can revive an event with prior 0.</td>
+                                        <td>Locks out true parameter values permanently if prior support was overly narrow.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Likelihood Function</strong><br><span class="mono">L(&theta;; D) = p(D | &theta;)</span></td>
+                                        <td>Binomial counts, Gaussian sensors, diagnostic test sensitivity/FPR models.</td>
+                                        <td>Encodes the generative physics/sampling process and drives asymptotic consistency.</td>
+                                        <td><strong>Misspecification:</strong> wrong noise/independence model misleads even with huge n.</td>
+                                        <td>Dominates at large n (Bernstein-von Mises); faulty likelihood biases posterior regardless of prior.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Theoretical Explanations -->
+                    <div class="conclusion-card">
+                        <h3>Theoretical Analysis: Conditional Probability, Bayes' Theorem &amp; Statistical Inference</h3>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>1. Conditional Probability in Probability Theory vs. Statistics</span>
+                                <span class="badge">P(A | B) = P(A &cap; B) / P(B)</span>
+                            </h4>
+                            <p id="ex2-analysis-cond">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>2. Prior, Likelihood &amp; Posterior: The Sequential Updating Mechanism</span>
+                                <span class="badge" id="badge-ex2-model">Active Bayesian Model</span>
+                            </h4>
+                            <p id="ex2-analysis-updating">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>3. Applications, Advantages, Limitations &amp; Influence on Conclusions</span>
+                                <span class="badge">Regularization vs. Sensitivity</span>
+                            </h4>
+                            <p id="ex2-analysis-apps">-</p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+    </div>
+
+    <!-- Theoretical Guide Modal -->
+    <div class="modal-backdrop" id="help-modal">
+        <div class="modal-box">
+            <h2>Theoretical Guide: Convergence Modes &amp; Bayesian Inference</h2>
+
+            <h3>1. Modes of Convergence &amp; Implication Hierarchy</h3>
+            <ul>
+                <li><strong>Almost Sure (X<sub>n</sub> &rarr;<sup>a.s.</sup> X):</strong> P({&omega; : lim<sub>n&rarr;&infin;</sub> X<sub>n</sub>(&omega;) = X(&omega;)}) = 1. Every typical sample path stays inside &plusmn;&epsilon; eventually. Used by the <b>Strong LLN</b>.</li>
+                <li><strong>Mean-Square (X<sub>n</sub> &rarr;<sup>L&sup2;</sup> X):</strong> E[(X<sub>n</sub> &minus; X)&sup2;] &rarr; 0. Controls average squared error (Bias&sup2; + Variance). Implies convergence in probability via Markov's inequality.</li>
+                <li><strong>In Probability (X<sub>n</sub> &rarr;<sup>P</sup> X):</strong> P(|X<sub>n</sub> &minus; X| &gt; &epsilon;) &rarr; 0. Used by the <b>Weak LLN</b> and estimator consistency.</li>
+                <li><strong>In Distribution (X<sub>n</sub> &rarr;<sup>d</sup> X):</strong> F<sub>n</sub>(x) &rarr; F<sub>X</sub>(x) at continuity points. Weakest mode; used by the <b>Central Limit Theorem</b>.</li>
+                <li><strong>The &radic;n Law:</strong> For independent variables with finite variance &sigma;&sup2;, Var(&Sigma; X<sub>i</sub>) = n&sigma;&sup2;, so SD(X&#772;<sub>n</sub>) = &sigma;/&radic;n. Multiplying (X&#772;<sub>n</sub> &minus; &mu;) by &radic;n stabilizes the variance at &sigma;&sup2;, yielding a non-degenerate N(0, 1) limit.</li>
+            </ul>
+
+            <h3>2. Conditional Probability &amp; Bayes' Theorem</h3>
+            <p>
+                Given conditional probability P(A | B) = P(A &cap; B) / P(B) and the Law of Total Probability
+                P(D) = &int; p(D | &theta;) p(&theta;) d&theta;, Bayes' Theorem inverts the conditioning direction from
+                generative data probability to parameter inference:
+            </p>
+            <div class="formula-box">
+                Posterior: p(&theta; | D) = [ p(D | &theta;) &middot; p(&theta;) ] / p(D) &nbsp;&prop;&nbsp; Likelihood &times; Prior
+            </div>
+            <ul>
+                <li><strong>Prior p(&theta;):</strong> Pre-data plausibility (domain knowledge or regularization).</li>
+                <li><strong>Likelihood L(&theta;; D) = p(D | &theta;):</strong> Statistical evidence from observed data under the model.</li>
+                <li><strong>Posterior p(&theta; | D):</strong> Coherently updated distribution combining both; serves directly as the prior for future data.</li>
+            </ul>
+
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="btn btn-primary" id="btn-close-modal" type="button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/convergence.js"></script>
+    <script src="js/bayesian.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
