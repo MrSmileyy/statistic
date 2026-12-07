@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homework 4: Riemann vs Lebesgue Integration &amp; Normal CDF</title>
+    <title>Homework 6: Riemann vs Lebesgue Integration &amp; Normal CDF</title>
     <meta name="description"
         content="Numerical comparison of Riemann and Lebesgue integration, pathological functions, Liouville's theorem, and numerical methods for the standard normal CDF.">
     <link rel="stylesheet" href="style/style.css">
@@ -23,7 +23,7 @@
                     </svg>
                     <span>Index</span>
                 </a>
-                <h1>Homework 4: Riemann vs. Lebesgue Integration &amp; Normal CDF</h1>
+                <h1>Homework 6: Riemann vs. Lebesgue Integration &amp; Normal CDF</h1>
                 <p class="subtitle">Domain vs. range partitioning, pathological functions, Liouville's theorem, and numerical approximations of &Phi;(x)</p>
             </div>
             <div>
@@ -58,6 +58,7 @@
                                 <option value="sin" selected>f(x) = sin(x), x &isin; [0, &pi;]</option>
                                 <option value="x2">f(x) = x&sup2;, x &isin; [0, 1]</option>
                                 <option value="step_1_3">Step: 1 (x &lt; 0.5), 3 (x &ge; 0.5)</option>
+                                <option value="step_1_0">Step: 1 (x &lt; 0.5), 0 (x &ge; 0.5)</option>
                                 <option value="abs_shifted">f(x) = |x - 0.5|, x &isin; [0, 1]</option>
                                 <option value="inv_sqrt">f(x) = 1 / &radic;x, x &isin; (0, 1] (Unbounded)</option>
                                 <option value="sinc">f(x) = sin(x) / x, x &isin; [0, &pi;]</option>
@@ -92,6 +93,7 @@
 
                         <div class="preset-group">
                             <button class="btn-chip" data-fn-preset="sin" type="button">sin(x)</button>
+                            <button class="btn-chip" data-fn-preset="step_1_0" type="button">Step {1,0}</button>
                             <button class="btn-chip" data-fn-preset="inv_sqrt" type="button">1/&radic;x (Unbounded)</button>
                             <button class="btn-chip" data-fn-preset="dirichlet" type="button">Dirichlet</button>
                             <button class="btn-chip" data-fn-preset="thomae" type="button">Thomae</button>
@@ -330,7 +332,7 @@
 
                         <div class="chart-wrapper">
                             <div class="chart-header">
-                                <h4 class="chart-title">Absolute Error Profile Across x &isin; [-5, 5]</h4>
+                                <h4 class="chart-title">Absolute Error Profile Across x &isin; [-5.5, 5.5]</h4>
                                 <span class="chart-tag">|&Phi;<sub>approx</sub> - &Phi;<sub>ref</sub>| (Log Scale)</span>
                             </div>
                             <div id="chart-norm-errors" class="chart-container"></div>
@@ -396,7 +398,8 @@
                                 Examining poles and polynomial degrees shows no rational function can satisfy this identity:
                                 any pole of <i>R</i> would increase in order upon differentiation, and any polynomial <i>R</i> of
                                 degree <i>d &ge; 0</i> yields degree <i>d + 1 &ge; 1</i> for <i>t R(t)</i>, which cannot equal
-                                the constant <i>1</i>. Therefore, &Phi;(x) cannot be expressed in finite terms of elementary functions.
+                                the constant <i>1</i>. Therefore, &Phi;(x) cannot be expressed in finite terms of elementary functions
+                                (see also <a href="https://faculty.etsu.edu/gardnerr/4047/notes-Hogg-McKean-Craig/Hogg-McKean-Craig-3-4.pdf" target="_blank" rel="noopener noreferrer">Hogg-McKean-Craig Section 3.4 notes</a>).
                             </p>
                         </div>
 
@@ -410,9 +413,9 @@
                                 provides an exact analytical representation:
                                 <b>&Phi;(x) = &frac12;[1 + erf(x / &radic;2)]</b>.
                                 However, defining a special function merely gives a canonical name to the integral&mdash;it does not
-                                supply a closed-form arithmetic formula to evaluate it on a computer. Thus, practical computation
-                                still relies on numerical methods: composite quadrature (Simpson's rule), Taylor/Maclaurin series
-                                near the origin, continued fractions (Jacobi/Legendre) or rational Chebyshev approximations (Cody, 1969)
+                                supply a finite algebraic formula to evaluate it on a computer. Thus, practical computation
+                                still relies on numerical methods: composite quadrature (Trapezoidal and Simpson's rule), Taylor/Maclaurin
+                                series near the origin, and continued fractions (Jacobi/Legendre) or rational approximations (Abramowitz-Stegun, Cody)
                                 in the tails to achieve machine precision without floating-point cancellation.
                             </p>
                         </div>
@@ -480,4 +483,3 @@
 </body>
 
 </html>
-

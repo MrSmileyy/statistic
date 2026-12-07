@@ -55,7 +55,21 @@ const INTEGRAL_FUNCTIONS = {
         riemannIntegrable: true,
         lebesgueIntegrable: true,
         eval: (x) => (x < 0.5 ? 1 : 3),
-        notes: 'Piecewise constant with a single jump discontinuity at x = 0.5. Lebesgue captures the exact two level sets regardless of partition alignment.'
+        notes: 'Piecewise constant with a single jump discontinuity at x = 0.5. Lebesgue captures the two level sets regardless of domain alignment.'
+    },
+    step_1_0: {
+        id: 'step_1_0',
+        name: 'Step Function {1, 0}',
+        formula: '1 if x < 0.5 else 0, x ∈ [0, 1]',
+        a: 0,
+        b: 1,
+        yMin: 0,
+        yMax: 1.05,
+        exact: 0.5,
+        riemannIntegrable: true,
+        lebesgueIntegrable: true,
+        eval: (x) => (x < 0.5 ? 1 : 0),
+        notes: 'Indicator function on [0, 0.5). Exact integral is 0.5. Notice how Lebesgue groups the entire half-interval into two measurable level sets.'
     },
     abs_shifted: {
         id: 'abs_shifted',
@@ -78,9 +92,9 @@ const INTEGRAL_FUNCTIONS = {
         a: 0,
         b: 1,
         yMin: 1.0,
-        yMax: 25.0, // Practical truncation cap for range visualization; tail > 25 has measure 1/625
+        yMax: 25.0,
         exact: 2.0,
-        riemannIntegrable: false, // Not properly Riemann-integrable (unbounded); improper Riemann = 2
+        riemannIntegrable: false,
         lebesgueIntegrable: true,
         eval: (x) => (x <= 1e-12 ? Infinity : 1 / Math.sqrt(x)),
         notes: 'Unbounded at x = 0. Proper Riemann sums fail if evaluated at x = 0 (Left sum = ∞), whereas the improper Riemann and Lebesgue integrals equal 2.0.'
@@ -93,7 +107,7 @@ const INTEGRAL_FUNCTIONS = {
         b: Math.PI,
         yMin: 0,
         yMax: 1.0,
-        exact: 1.851937051982466, // Si(π)
+        exact: 1.851937051982466,
         riemannIntegrable: true,
         lebesgueIntegrable: true,
         eval: (x) => (Math.abs(x) < 1e-10 ? 1.0 : Math.sin(x) / x),
@@ -107,14 +121,10 @@ const INTEGRAL_FUNCTIONS = {
         b: 1,
         yMin: 0,
         yMax: 1.05,
-        exact: 0.0, // Lebesgue integral = 0; Riemann integral does not exist
+        exact: 0.0,
         riemannIntegrable: false,
         lebesgueIntegrable: true,
-        eval: (x, isGridPoint = true) => {
-            // Finite-precision grid points i/N are always rational; irrational-shifted
-            // points simulate continuous draws where P(x in Q) = 0.
-            return isGridPoint ? 1 : 0;
-        },
+        eval: (_x, isGridPoint = true) => (isGridPoint ? 1 : 0),
         notes: 'Nowhere continuous. Upper Darboux sum = 1, Lower Darboux sum = 0, so it is NOT Riemann-integrable. Its Lebesgue integral is 0 because ℚ has measure 0.'
     },
     thomae: {
@@ -136,7 +146,6 @@ const INTEGRAL_FUNCTIONS = {
                 const q = den / g;
                 return 1 / q;
             }
-            // Approximate rational denominator with tolerance 1e-6 for arbitrary x
             const maxDen = 1000;
             for (let q = 1; q <= maxDen; q += 1) {
                 if (Math.abs(x * q - Math.round(x * q)) < 1e-7) {
@@ -231,7 +240,7 @@ class IntegrationEngine {
      */
     static computeLebesgue(fnObj, M, domainSamples = 20000) {
         const start = performance.now();
-        const { a, b, yMin, yMax, id } = fnObj;
+        const { a, b, yMin, yMax } = fnObj;
         const dy = (yMax - yMin) / M;
         const domainWidth = b - a;
         const dxSample = domainWidth / domainSamples;
@@ -246,9 +255,7 @@ class IntegrationEngine {
 
         for (let i = 0; i < domainSamples; i += 1) {
             const x = a + ((i + phiOffset) % domainSamples) * dxSample;
-            const y = id === 'dirichlet' || id === 'thomae'
-                ? fnObj.eval(x, false)
-                : fnObj.eval(x, false);
+            const y = fnObj.eval(x, false);
 
             if (!Number.isFinite(y)) {
                 overflowCount += 1;
@@ -289,7 +296,6 @@ class IntegrationEngine {
             });
         }
 
-        // For unbounded functions (like 1/sqrt(x)), include tail contribution above yMax
         if (overflowCount > 0 && Number.isFinite(overflowSum)) {
             integral += (overflowSum / domainSamples) * domainWidth;
             lowerIntegral += yMax * ((overflowCount / domainSamples) * domainWidth);
@@ -340,5 +346,9 @@ class IntegrationEngine {
     }
 }
 
-window.IntegrationEngine = IntegrationEngine;
-
+if (typeof window !== 'undefined') {
+    window.IntegrationEngine = IntegrationEngine;
+}
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = IntegrationEngine;
+}

@@ -66,7 +66,11 @@
 
     const createPlotlyLayout = (xTitle, yTitle, showLegend = false) => ({
         autosize: true,
-        font: { family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif', size: 11, color: '#333333' },
+        font: {
+            family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
+            size: 11,
+            color: '#333333'
+        },
         margin: { l: 55, r: 22, t: 28, b: 45 },
         paper_bgcolor: '#ffffff',
         plot_bgcolor: '#ffffff',
@@ -117,7 +121,7 @@
                         if (el && el.data) {
                             try {
                                 window.Plotly.Plots.resize(el);
-                            } catch (e) {
+                            } catch (_e) {
                                 // Ignore resize race
                             }
                         }
@@ -154,7 +158,6 @@
         const { a, b, yMax, id } = fnObj;
         const traces = [];
 
-        // Riemann rectangles as filled shapes/bars
         const barX = riemannRes.rects.map((r) => 0.5 * (r.x0 + r.x1));
         const barY = riemannRes.rects.map((r) => Math.min(r.yMid, yMax * 1.2));
         const barW = riemannRes.rects.map((r) => r.x1 - r.x0);
@@ -171,7 +174,6 @@
             }
         });
 
-        // Smooth curve for reference
         const numPts = 200;
         const curveX = [];
         const curveY = [];
@@ -198,10 +200,9 @@
         window.Plotly.react('chart-riemann-vis', traces, layout, plotlyConfig);
     };
 
-    const renderLebesgueVis = (fnObj, lebesgueRes) => {
+    const renderLebesgueVis = (lebesgueRes) => {
         if (!window.Plotly) return;
         const bins = lebesgueRes.bins;
-        // Downsample bins visually if > 80 so horizontal bars remain readable
         const step = Math.max(1, Math.floor(bins.length / 80));
         const yVals = [];
         const measures = [];
@@ -235,7 +236,7 @@
         window.Plotly.react('chart-lebesgue-vis', [trace], layout, plotlyConfig);
     };
 
-    const renderConvergenceCharts = (fnObj, convData) => {
+    const renderConvergenceCharts = (convData) => {
         if (!window.Plotly) return;
         const counts = convData.map((d) => d.count);
 
@@ -321,6 +322,13 @@
                 In contrast, the Lebesgue integral equals <span class="highlight-val">0</span> because &rationals; &cap; [0, 1] is countable
                 and has Lebesgue measure zero (our irrational-offset sampler yields ${lebesgueRes.lowerIntegral.toFixed(4)} lower simple-function integral).
             `;
+        } else if (fnObj.id === 'thomae') {
+            elements.ex1AnalysisBehavior.innerHTML = `
+                <b>Thomae's Function (Riemann &amp; Lebesgue Agree at 0):</b> Although discontinuous at every rational number,
+                Thomae's function is continuous at every irrational number and only exceeds any threshold &epsilon; &gt; 0 at finitely many
+                rationals. Therefore, both the Riemann integral (via shrinking Darboux upper sums as <i>N &rarr; &infin;</i>) and the
+                Lebesgue integral equal <span class="highlight-val">0.000000</span>.
+            `;
         } else if (fnObj.id === 'inv_sqrt') {
             elements.ex1AnalysisBehavior.innerHTML = `
                 <b>Unbounded Integrand:</b> Because <i>1/&radic;x &rarr; &infin;</i> as <i>x &rarr; 0<sup>+</sup></i>,
@@ -364,8 +372,8 @@
         elements.m1LebesgueSub.textContent = `Err: ${Math.abs(lebesgueRes.integral - fnObj.exact).toExponential(2)} | ${lebesgueRes.timeMs.toFixed(2)} ms`;
 
         renderRiemannVis(fnObj, riemannRes);
-        renderLebesgueVis(fnObj, lebesgueRes);
-        renderConvergenceCharts(fnObj, convData);
+        renderLebesgueVis(lebesgueRes);
+        renderConvergenceCharts(convData);
         updateEx1Analysis(fnObj, riemannRes, lebesgueRes, K);
     };
 
@@ -541,7 +549,6 @@
             </tr>
         `).join('');
 
-        // Compute aggregate timing across 1000 calls for realistic benchmark
         const iter = 1000;
         const t0 = performance.now();
         for (let i = 0; i < iter; i += 1) NormalCdfEngine.cdfErfCody(1.96);
@@ -615,7 +622,6 @@
         initTabs();
         initModal();
 
-        // Exercise 1 bindings
         syncSliderPair(elements.inputPartitions, elements.rangePartitions);
         syncSliderPair(elements.inputSamples, elements.rangeSamples);
         elements.selectFn.addEventListener('change', runExercise1);
@@ -627,7 +633,6 @@
             });
         });
 
-        // Exercise 2 bindings
         syncSliderPair(elements.inputX, elements.rangeX);
         syncSliderPair(elements.inputQuadN, elements.rangeQuadN);
         syncSliderPair(elements.inputSeriesK, elements.rangeSeriesK);
@@ -641,7 +646,6 @@
             });
         });
 
-        // Initial runs
         runExercise1();
         runExercise2();
     };
@@ -652,4 +656,3 @@
         init();
     }
 })();
-

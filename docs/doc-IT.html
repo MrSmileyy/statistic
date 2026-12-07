@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dispensa d'Esame — Crittografia, Probabilità, Statistica e Calcolo Numerico (HW 0a–6)</title>
+    <meta name="description" content="Documentazione accademica completa degli Homework 0a, 0b, 1a, 1b, 2, 3, 5 e 6: teoria rigorosa, analisi del codice JavaScript, risvolti pratici e guida all'esame orale.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --paper: #faf9f6;
+            --surface: #ffffff;
+            --surface-alt: #f3f1ec;
+            --ink: #1c1e21;
+            --ink-muted: #555b66;
+            --rule: #dcd7cc;
+            --rule-strong: #b9b2a3;
+            --crimson: #8c1d18;
+            --crimson-soft: #f9efee;
+            --navy: #1b3b6f;
+            --navy-soft: #eef3f9;
+            --forest: #1e5c3a;
+            --forest-soft: #eef6f1;
+            --amber: #8a4b08;
+            --amber-soft: #fdf6ec;
+            --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            --sidebar-w: 280px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--font-serif);
+            line-height: 1.72;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Layout Shell */
+        .page-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .toc-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--rule);
+            padding: 24px 20px 32px 20px;
+            overflow-y: auto;
+            font-family: var(--font-sans);
+            z-index: 40;
+        }
+
+        .toc-brand {
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .toc-brand .kicker {
+            display: block;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--crimson);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .toc-brand h2 {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.3;
+        }
+
+        .toc-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .tool-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 9px;
+            font-family: var(--font-sans);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--navy);
+            background: var(--navy-soft);
+            border: 1px solid #cdd9ea;
+            border-radius: 3px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .tool-btn:hover {
+            background: #dce7f5;
+        }
+
+        .tool-btn-primary {
+            color: #ffffff;
+            background: var(--crimson);
+            border-color: var(--crimson);
+        }
+
+        .tool-btn-primary:hover {
+            background: #701511;
+        }
+
+        .toc-group-label {
+            font-size: 0.69rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--ink-muted);
+            margin: 16px 0 6px 0;
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .toc-list li {
+            margin-bottom: 2px;
+        }
+
+        .toc-list a {
+            display: block;
+            padding: 5px 8px;
+            font-size: 0.83rem;
+            color: #343a40;
+            text-decoration: none;
+            border-left: 2px solid transparent;
+            border-radius: 0 3px 3px 0;
+            line-height: 1.35;
+        }
+
+        .toc-list a:hover {
+            background: var(--surface-alt);
+            color: var(--ink);
+        }
+
+        .toc-list a.active {
+            border-left-color: var(--crimson);
+            background: var(--crimson-soft);
+            color: var(--crimson);
+            font-weight: 600;
+        }
+
+        .toc-code {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--ink-muted);
+            margin-right: 4px;
+        }
+
+        /* Mobile Topbar */
+        .mobile-bar {
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--surface);
+            border-bottom: 1px solid var(--rule);
+            padding: 10px 16px;
+            font-family: var(--font-sans);
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .mobile-bar-title {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        /* Main Manuscript */
+        .manuscript {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            padding: 44px 48px 80px 48px;
+            max-width: calc(var(--sidebar-w) + 920px);
+        }
+
+        /* Document Title Header */
+        .doc-header {
+            border-bottom: 2px solid var(--ink);
+            padding-bottom: 24px;
+            margin-bottom: 36px;
+        }
+
+        .doc-meta {
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--crimson);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .doc-header h1 {
+            margin: 0 0 12px 0;
+            font-size: 2.15rem;
+            line-height: 1.2;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .doc-abstract {
+            margin: 0;
+            font-size: 1.04rem;
+            color: var(--ink-muted);
+            max-width: 72ch;
+        }
+
+        .doc-scope-note {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-left: 3px solid var(--navy);
+            font-family: var(--font-sans);
+            font-size: 0.86rem;
+            color: #333840;
+            line-height: 1.55;
+        }
+
+        /* Chapters & Headings */
+        section.chapter {
+            margin-bottom: 58px;
+            padding-top: 10px;
+            border-top: 1px solid var(--rule);
+        }
+
+        section.chapter:first-of-type {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .chapter-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .chapter-num {
+            display: block;
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--crimson);
+            margin-bottom: 4px;
+        }
+
+        .chapter-head h2 {
+            margin: 0;
+            font-size: 1.62rem;
+            line-height: 1.25;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .hw-link {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--navy);
+            background: var(--navy-soft);
+            border: 1px solid #cdd9ea;
+            padding: 5px 10px;
+            border-radius: 3px;
+            text-decoration: none;
+            white-space: nowrap;
+            margin-top: 4px;
+        }
+
+        .hw-link:hover {
+            background: #dce7f5;
+            text-decoration: underline;
+        }
+
+        h3 {
+            font-family: var(--font-sans);
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 26px 0 10px 0;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #e7e3da;
+        }
+
+        h4 {
+            font-family: var(--font-sans);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin: 18px 0 6px 0;
+        }
+
+        p {
+            margin: 0 0 14px 0;
+        }
+
+        ul, ol {
+            margin: 0 0 16px 0;
+            padding-left: 22px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.86em;
+            background: var(--surface-alt);
+            border: 1px solid #e4dfd5;
+            padding: 1px 5px;
+            border-radius: 3px;
+            color: #2c2f36;
+        }
+
+        pre {
+            margin: 14px 0 18px 0;
+            padding: 14px 16px;
+            background: #1f2329;
+            color: #e9edf2;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            line-height: 1.52;
+        }
+
+        pre code {
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: inherit;
+            font-size: inherit;
+        }
+
+        /* Math Display Container */
+        .math-display {
+            margin: 16px 0;
+            padding: 14px 18px;
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        /* Callout & Structured Boxes */
+        .callout {
+            margin: 18px 0;
+            padding: 14px 18px;
+            border-radius: 4px;
+            border: 1px solid var(--rule);
+            background: var(--surface);
+            font-size: 0.95rem;
+        }
+
+        .callout-title {
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 6px;
+        }
+
+        .callout-theory {
+            border-left: 4px solid var(--navy);
+            background: #fcfdff;
+        }
+        .callout-theory .callout-title { color: var(--navy); }
+
+        .callout-practice {
+            border-left: 4px solid var(--forest);
+            background: #fbfdfb;
+        }
+        .callout-practice .callout-title { color: var(--forest); }
+
+        .callout-warn {
+            border-left: 4px solid var(--amber);
+            background: var(--amber-soft);
+        }
+        .callout-warn .callout-title { color: var(--amber); }
+
+        /* Pipeline Strip */
+        .pipeline {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin: 14px 0 18px 0;
+            padding: 12px 14px;
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+        }
+
+        .pipe-step {
+            padding: 5px 9px;
+            background: var(--surface-alt);
+            border: 1px solid var(--rule-strong);
+            border-radius: 3px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .pipe-arrow {
+            color: var(--crimson);
+            font-weight: 700;
+            font-family: var(--font-mono);
+        }
+
+        /* Academic Tables */
+        .table-wrap {
+            margin: 16px 0 20px 0;
+            overflow-x: auto;
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            background: var(--surface);
+        }
+
+        table.academic {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            line-height: 1.48;
+        }
+
+        table.academic th {
+            background: var(--surface-alt);
+            color: var(--ink);
+            font-weight: 700;
+            text-align: left;
+            padding: 9px 12px;
+            border-bottom: 2px solid var(--rule-strong);
+            white-space: nowrap;
+        }
+
+        table.academic td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #ebe7de;
+            vertical-align: top;
+        }
+
+        table.academic tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Oral Exam Box */
+        .oral-box {
+            margin-top: 22px;
+            padding: 18px 20px;
+            background: var(--surface);
+            border: 1px solid #e0c9c8;
+            border-left: 4px solid var(--crimson);
+            border-radius: 4px;
+        }
+
+        .oral-header {
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--crimson);
+            margin: 0 0 10px 0;
+        }
+
+        .oral-pitch {
+            font-size: 0.94rem;
+            background: var(--crimson-soft);
+            padding: 10px 14px;
+            border-radius: 3px;
+            margin-bottom: 12px;
+            color: #2a1716;
+        }
+
+        details.qa-item {
+            border-top: 1px solid #ece6e4;
+            padding: 8px 0;
+        }
+
+        details.qa-item:last-child {
+            padding-bottom: 0;
+        }
+
+        details.qa-item summary {
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--ink);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        details.qa-item summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.qa-item summary::before {
+            content: "+";
+            font-family: var(--font-mono);
+            font-weight: 700;
+            color: var(--crimson);
+            width: 12px;
+            flex-shrink: 0;
+        }
+
+        details.qa-item[open] summary::before {
+            content: "−";
+        }
+
+        details.qa-item .qa-answer {
+            margin: 8px 0 4px 20px;
+            font-size: 0.91rem;
+            color: #343a40;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer.doc-footer {
+            margin-top: 48px;
+            padding-top: 18px;
+            border-top: 1px solid var(--rule-strong);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 980px) {
+            .mobile-bar { display: flex; }
+            .toc-sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.2s ease;
+                box-shadow: 4px 0 18px rgba(0, 0, 0, 0.14);
+            }
+            .toc-sidebar.open {
+                transform: translateX(0);
+            }
+            .manuscript {
+                margin-left: 0;
+                padding: 28px 20px 60px 20px;
+                max-width: 100%;
+            }
+        }
+
+        /* Print / PDF Export */
+        @media print {
+            .toc-sidebar, .mobile-bar, .hw-link { display: none !important; }
+            .manuscript {
+                margin-left: 0;
+                padding: 0;
+                max-width: 100%;
+            }
+            body { background: #ffffff; font-size: 10.5pt; }
+            h2, h3, h4 { break-after: avoid; }
+            .oral-box, .callout, .table-wrap, .math-display { break-inside: avoid; }
+            pre { background: #f5f5f5; color: #111111; border: 1px solid #cccccc; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Top Bar -->
+    <div class="mobile-bar">
+        <button id="btn-mobile-toc" class="tool-btn" type="button">Indice</button>
+        <span class="mobile-bar-title">Dispensa d'Esame (HW 0a–6)</span>
+        <a href="doc-EN.html" class="tool-btn">EN</a>
+    </div>
+
+    <div class="page-shell">
+        <!-- Sticky Navigation Sidebar -->
+        <aside class="toc-sidebar" id="toc-sidebar" aria-label="Indice della dispensa">
+            <div class="toc-brand">
+                <span class="kicker">Statistica &amp; Crittografia</span>
+                <h2>Dispensa d'Esame<br>Homework 0a–6</h2>
+            </div>
+
+            <div class="toc-tools">
+                <a href="doc-EN.html" class="tool-btn tool-btn-primary" title="Switch to English version">English (EN)</a>
+                <a href="../index.html" class="tool-btn">Indice HW</a>
+                <button id="btn-toggle-qa" class="tool-btn" type="button">Espandi Q&amp;A</button>
+                <button id="btn-print" class="tool-btn" type="button">Stampa / PDF</button>
+            </div>
+
+            <div class="toc-group-label">Impostazione del Discorso</div>
+            <ul class="toc-list">
+                <li><a href="#filo-conduttore"><span class="toc-code">00</span>Filo conduttore dell'esame</a></li>
+            </ul>
+
+            <div class="toc-group-label">Parte I · Algebra &amp; Crittografia</div>
+            <ul class="toc-list">
+                <li><a href="#hw-0a"><span class="toc-code">0a</span>Curve Ellittiche &amp; Molt. Scalare</a></li>
+                <li><a href="#hw-0b"><span class="toc-code">0b</span>Pipeline Wallet Ethereum (Paper)</a></li>
+                <li><a href="#hw-1a"><span class="toc-code">1a</span>Toy ECC su secp256k1 &amp; ElGamal</a></li>
+                <li><a href="#hw-1b"><span class="toc-code">1b</span>Crittanalisi χ² vs Brute-Force ECDLP</a></li>
+            </ul>
+
+            <div class="toc-group-label">Parte II · Processi &amp; Stimatori</div>
+            <ul class="toc-list">
+                <li><a href="#hw-2"><span class="toc-code">02</span>Bernoulli, Rademacher, LLN &amp; CLT</a></li>
+                <li><a href="#hw-3"><span class="toc-code">03</span>Welford/Knuth &amp; Campionamento</a></li>
+            </ul>
+
+            <div class="toc-group-label">Parte III · Inferenza &amp; Analisi Numerica</div>
+            <ul class="toc-list">
+                <li><a href="#hw-5"><span class="toc-code">05</span>Indipendenza Statistica &amp; Contingenza</a></li>
+                <li><a href="#hw-6"><span class="toc-code">06</span>Riemann vs Lebesgue &amp; CDF Normale</a></li>
+            </ul>
+
+            <div class="toc-group-label">Sintesi Finale</div>
+            <ul class="toc-list">
+                <li><a href="#sintesi-trasversale"><span class="toc-code">App</span>Mappa sinottica &amp; ponti teorici</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Academic Document -->
+        <main class="manuscript">
+            <header class="doc-header">
+                <div class="doc-meta">Documentazione Tecnica e Teorica per l'Esame Orale · Versione Italiana</div>
+                <h1>Dalle Curve Ellittiche all'Analisi Numerica della Legge Normale: Guida Ragionata agli Homework</h1>
+                <p class="doc-abstract">
+                    Trattazione sistematica degli otto lavori sperimentali sviluppati in JavaScript (<code>homework_0a</code>, <code>0b</code>, <code>1a</code>, <code>1b</code>, <code>2</code>, <code>3</code>, <code>5</code> e <code>6</code>). Per ciascun modulo sono ricostruiti i fondamenti matematici, il funzionamento passo passo del codice sorgente, le implicazioni applicative e una traccia strutturata per l'esposizione orale.
+                </p>
+                <div class="doc-scope-note">
+                    <strong>Nota sull'organizzazione delle cartelle:</strong> l'argomento <em>Integrazione di Riemann vs. Lebesgue e Calcolo Numerico della CDF Normale</em> è stato inizialmente prototipato in <code>homework_4/</code> e consolidato nella versione completa in <code>homework_6/</code> (che integra tutte le 9 funzioni di riferimento inclusa la funzione indicatrice a gradino \(\{1, 0\}\) e l'esportazione modulare). In questa dispensa l'argomento è discusso una sola volta, in modo completo, nel capitolo dedicato a <strong>Homework 6</strong>.
+                </div>
+            </header>
+
+            <!-- ========================================================= -->
+            <!-- SEZIONE 0: FILO CONDUTTORE                                -->
+            <!-- ========================================================= -->
+            <section class="chapter" id="filo-conduttore">
+                <div class="chapter-head">
+                    <div>
+                        <span class="chapter-num">Sezione 0 · Strategia Espositiva</span>
+                        <h2>Il Filo Conduttore: Come Collegare Tutti gli Homework all'Orale</h2>
+                    </div>
+                </div>
+
+                <p>
+                    Presentare gli homework come un elenco scollegato di esercizi riduce il valore del lavoro svolto. In realtà, gli otto moduli seguono una traiettoria concettuale precisa che mette in dialogo <strong>crittografia, teoria dell'informazione, probabilità, statistica inferenziale e analisi numerica</strong>. Impostare l'apertura dell'esame su questo arco narrativo dimostra padronanza strutturale della materia.
+                </p>
+
+                <div class="pipeline" aria-label="Percorso logico tra gli homework">
+                    <span class="pipe-step">HW 0a–0b: Struttura algebrica ECC &amp; pipeline reale</span>
+                    <span class="pipe-arrow">&rarr;</span>
+                    <span class="pipe-step">HW 1a–1b: Chiavi deboli, χ² e LLN nella crittanalisi</span>
+                    <span class="pipe-arrow">&rarr;</span>
+                    <span class="pipe-step">HW 2–3: Random walk, LLN, CLT e stabilità di Welford</span>
+                    <span class="pipe-arrow">&rarr;</span>
+                    <span class="pipe-step">HW 5: Indipendenza statistica e causalità</span>
+                    <span class="pipe-arrow">&rarr;</span>
+                    <span class="pipe-step">HW 6: Misura di Lebesgue e calcolo di Φ(x)</span>
+                </div>
+
+                <p>
+                    I <strong>quattro ponti concettuali</strong> che conviene citare esplicitamente durante il colloquio sono:
+                </p>
+                <ol>
+                    <li>
+                        <strong>Dal test \(\chi^2\) univariato (HW 1b) a quello bivariato (HW 5):</strong> in HW 1b il test del Chi-quadrato misura la bontà di adattamento (<em>goodness-of-fit</em>) delle frequenze alfabetiche rispetto a una lingua nota per violare Cesare; in HW 5 la stessa logica di discrepanza normalizzata \((O - E)^2 / E\) viene generalizzata alle tabelle di contingenza \(r \times c\) per verificare l'indipendenza tra due variabili categoriche, introducendo il \(p\)-value esatto via funzione gamma incompleta e l'indice di effetto \(V\) di Cramér.
+                    </li>
+                    <li>
+                        <strong>Dalla varianza campionaria sui testi corti (HW 1b) ai Teoremi Limite (HW 2 e HW 3):</strong> in HW 1b la crittanalisi fallisce per \(N &lt; 15\) e converge al 100% per \(N &gt; 150\) proprio perché \(\operatorname{Var}(\hat{p}_i) = p_i(1-p_i)/N \to 0\). In HW 2 questo principio diventa oggetto diretto di studio con la Legge dei Grandi Numeri (LLN) e il Teorema del Limite Centrale (CLT) su processi Bernoulli e Rademacher; in HW 3 si verifica la correttezza degli stimatori \(\bar{X}\) e \(S^2\) e il restringimento a imbuto dell'errore standard \(\sigma/\sqrt{n}\).
+                    </li>
+                    <li>
+                        <strong>L'aritmetica finita dei calcolatori (HW 1a, HW 3, HW 6):</strong> la matematica simbolica non coincide con il calcolo su macchina. In HW 1a l'overflow di precisione IEEE 754 oltre \(2^{53}\) impone l'uso di <code>BigInt</code>; in HW 3 la cancellazione catastrofica distrugge la formula naïve della varianza e richiede la ricorrenza di Welford/Knuth; in HW 6 la stessa cancellazione catastrofica fa esplodere la serie di Maclaurin di \(\operatorname{erf}\) per \(|x| &gt; 4.5\), rendendo necessaria la frazione continua di Jacobi per \(\operatorname{erfc}\).
+                    </li>
+                    <li>
+                        <strong>Dal limite gaussiano del CLT (HW 2–3) alla sua integrazione numerica (HW 6):</strong> HW 2 e HW 3 mostrano empiricamente che le medie campionarie standardizzate convergono a \(\mathcal{N}(0,1)\); HW 6 chiude il cerchio spiegando perché l'integrale della densità gaussiana \(\Phi(x)\) non ammette primitiva elementare (Teorema di Liouville) e come calcolarlo fino a precisione di macchina (\(\approx 10^{-16}\)).
+                    </li>
+                </ol>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- HW 0a                                                     -->
+            <!-- ========================================================= -->
+            <section class="chapter" id="hw-0a">
+                <div class="chapter-head">
+                    <div>
+                        <span class="chapter-num">Homework 0a · Parte I: Algebra &amp; Crittografia</span>
+                        <h2>Visualizzazione Geometrica delle Curve Ellittiche e Moltiplicazione Scalare</h2>
+                    </div>
+                    <a class="hw-link" href="../homework_0a/index.html">Apri homework_0a &rarr;</a>
+                </div>
+
+                <h3>1. Fondamenti teorici</h3>
+                <p>
+                    Una curva ellittica in forma corta di Weierstrass su un campo finito primo \(\mathbb{F}_p\) (con \(p &gt; 3\)) è l'insieme dei punti affini \((x, y) \in \mathbb{F}_p \times \mathbb{F}_p\) che soddisfano la congruenza cubica, unito al punto ideale all'infinito \(\mathcal{O}\):
+                </p>
+                <div class="math-display">
+                    $$E(\mathbb{F}_p) = \left\{ (x, y) \in \mathbb{F}_p^2 \;\middle|\; y^2 \equiv x^3 + ax + b \pmod{p} \right\} \cup \{\mathcal{O}\}$$
+                </div>
+                <p>
+                    Affinché la curva sia <strong>non singolare</strong> (priva di cuspidi o nodi, nei quali la tangente non sarebbe univocamente definita), il discriminante deve essere non nullo modulo \(p\):
+                </p>
+                <div class="math-display">
+                    $$\Delta \equiv 4a^3 + 27b^2 \not\equiv 0 \pmod{p}$$
+                </div>
+                <p>
+                    Dotato dell'operazione di somma tra punti secondo la regola <em>chord-and-tangent</em>, \((E(\mathbb{F}_p), +)\) forma un <strong>gruppo abeliano finito</strong> con elemento neutro \(\mathcal{O}\) e opposto \(-P = (x_P, -y_P \bmod p)\). Dati due punti \(P = (x_P, y_P)\) e \(Q = (x_Q, y_Q)\) con \(P \neq -Q\), si calcola la pendenza \(s\) della secante (se \(P \neq Q\)) o della tangente (se \(P = Q\), derivando implicitamente \(2y\,dy = (3x^2 + a)\,dx\)):
+                </p>
+                <div class="math-display">
+                    $$s \equiv \begin{cases} (y_Q - y_P)(x_Q - x_P)^{-1} \pmod{p} &amp; \text{se } P \neq Q \text{ (addizione)} \\[6pt] (3x_P^2 + a)(2y_P)^{-1} \pmod{p} &amp; \text{se } P = Q \text{ (raddoppio)} \end{cases}$$
+                </div>
+                <p>
+                    Sostituendo la retta \(y = s(x - x_P) + y_P\) nell'equazione cubica e applicando le <strong>formule di Vieta</strong> sulla somma delle tre radici \(x_P + x_Q + x_3 = s^2\), si ottiene la terza intersezione \(-R = (x_3, y_{\text{int}})\), che viene poi riflessa rispetto all'asse \(x\) per definire \(R = P + Q\):
+                </p>
+                <div class="math-display">
+                    $$x_3 \equiv s^2 - x_P - x_Q \pmod{p}, \qquad y_3 \equiv s(x_P - x_3) - y_P \pmod{p}$$
+                </div>
+                <p>
+                    La <strong>moltiplicazione scalare</strong> \(Q = k \cdot G = \underbrace{G + G + \dots + G}_{k\text{ volte}}\) costituisce il ponte verso la crittografia asimmetrica: \(k\) rappresenta la chiave privata, \(G\) il punto generatore pubblico e \(Q\) la chiave pubblica.
+                </p>
+
+                <h3>2. Cosa succede nel codice passo passo</h3>
+                <p>
+                    Tutta la logica risiede in <code>homework_0a/js/app.js</code> con visualizzazione vettoriale tramite <strong>D3.js</strong>:
+                </p>
+                <ul>
+                    <li><strong>Aritmetica modulare esatta:</strong> <code>mod(n, m)</code> corregge il comportamento del modulo con segno di JavaScript (<code>((n % m) + m) % m</code>). Poiché in \(\mathbb{F}_p\) non esiste la divisione ordinaria, <code>modInverse(a, m)</code> calcola l'inverso moltiplicativo tramite l'<strong>algoritmo di Euclide esteso</strong> iterativo (<code>extEuclid</code>), ricavando \(x\) tale che \(ax + my = \gcd(a, m) = 1\).</li>
+                    <li><strong>Validazione e generazione punti:</strong> <code>isSingular(a, b, p)</code> blocca le curve degeneri; <code>calculatePoints(a, b, p)</code> enumera tutti i punti su \(\mathbb{F}_p\) (di default \(y^2 \equiv x^3 + 7 \pmod{17}\), versione miniaturizzata della curva di Bitcoin, con \(G = (1, 5)\) e \(k = 6\)). <code>isOnCurve</code> verifica che il generatore \(G\) inserito dall'utente appartenga davvero alla curva.</li>
+                    <li><strong>Costruzione animata della sequenza \(1G, 2G, \dots, kG\):</strong> <code>buildAnimationFrames()</code> itera \(i = 1, \dots, k\) invocando <code>addPoints(R, G, a, p)</code>. Se \(P\) e \(Q\) hanno la stessa ascissa e ordinate opposte (\(y_P \equiv -y_Q \pmod p\)), la retta è verticale e viene restituito <code>null</code> (il punto \(\mathcal{O}\)).</li>
+                    <li><strong>Doppia vista \(\mathbb{R}\) vs \(\mathbb{F}_p\):</strong> il vero valore didattico è il confronto sincronizzato tra il grafico continuo su \(\mathbb{R}\) (dove secante, tangente, terza intersezione \(-R\) e riflessione verticale sono immediatamente leggibili) e il piano discreto su \(\mathbb{F}_p\), dove <code>getWrappedPathFp()</code> disegna il "riavvolgimento" toroidale della retta modulare lungo i bordi della griglia \([0, p-1]^2\).</li>
+                </ul>
+
+                <div class="callout callout-practice">
+                    <div class="callout-title">Risvolti pratici</div>
+                    Visualizzare il piano \(\mathbb{F}_p\) rende evidente perché la crittografia su curve ellittiche è sicura: mentre su \(\mathbb{R}\) il movimento da \(P\) a \(P+G\) segue una geometria liscia, in \(\mathbb{F}_p\) il wrapping modulare disperde i multipli \(G, 2G, 3G, \dots\) in modo apparentemente pseudo-casuale. Nota tuttavia che questo simulatore calcola \(kG\) con \(k-1\) addizioni lineari per fini didattici: in produzione si usa il <em>Double-and-Add</em> (HW 1a).
+                </div>
+
+                <div class="oral-box">
+                    <div class="oral-header">Traccia per l'orale &amp; possibili domande</div>
+                    <div class="oral-pitch">
+                        <strong>Come aprirlo in 30 secondi:</strong> «In HW 0a ho costruito un simulatore interattivo della legge di gruppo sulle curve ellittiche in forma di Weierstrass. Affiancando la curva reale e il campo finito \(\mathbb{F}_p\), il simulatore mostra come l'operazione geometrica di secante/tangente e riflessione diventi puramente algebrica tramite inversi modulari (Euclide esteso) e perché i multipli \(kG\) appaiano uniformemente sparsi nel piano discreto.»
+                    </div>
+                    <details class="qa-item">
+                        <summary>Perché serve riflettere la terza intersezione rispetto all'asse x?</summary>
+                        <div class="qa-answer">Perché la legge di gruppo richiede che tre punti collineari soddisfino \(P + Q + R' = \mathcal{O}\). Se definissimo \(P + Q = R'\) senza riflessione, il punto all'infinito \(\mathcal{O}\) non agirebbe come elemento neutro e mancherebbe l'associatività. Riflettendo \(R' = (x_3, y_{\text{int}})\) in \(R = -R' = (x_3, -y_{\text{int}} \bmod p)\) si ottiene un gruppo abeliano ben definito.</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Cosa succede se il discriminante \(\Delta \equiv 0 \pmod{p}\)?</summary>
+                        <div class="qa-answer">La cubica \(x^3 + ax + b\) ha almeno una radice multipla, creando un punto singolare (nodo o cuspide) dove le derivate parziali si annullano entrambe. In quel punto la tangente non è definita e l'insieme dei punti non forma più un gruppo.</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Che ruolo ha il punto all'infinito \(\mathcal{O}\)?</summary>
+                        <div class="qa-answer">È l'elemento identità del gruppo additivo (\(P + \mathcal{O} = P\)). Geometricamente è l'intersezione comune di tutte le rette verticali nel piano proiettivo: quando si sommano \(P\) e \(-P\), la retta verticale non incontra un terzo punto affine e il risultato è \(\mathcal{O}\).</div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- HW 0b                                                     -->
+            <!-- ========================================================= -->
+            <section class="chapter" id="hw-0b">
+                <div class="chapter-head">
+                    <div>
+                        <span class="chapter-num">Homework 0b · Parte I: Architetture Crittografiche (Paper)</span>
+                        <h2>Dal Seed del Wallet all'Indirizzo Ethereum: Hashing, Derivazione e Primitive</h2>
+                    </div>
+                    <a class="hw-link" href="../homework_0b/index.html">Apri homework_0b (PDF) &rarr;</a>
+                </div>
+
+                <h3>1. Distinzioni concettuali fondamentali</h3>
+                <p>
+                    Il paper <code>homework_0b_paper.pdf</code> (integrato in un viewer PDF nativo con drawer informativo e fullscreen in <code>homework_0b/index.html</code>) analizza l'intera architettura di un wallet gerarchico deterministico (HD) Ethereum, chiarendo cinque categorie che spesso vengono confuse:
+                </p>
+                <ul>
+                    <li><strong>Key Generation vs. Key Derivation:</strong> generare una chiave è un processo <em>stocastico</em> che estrae entropia fisica/OS (TRNG/CSPRNG); derivare una chiave è un processo <em>deterministico</em> che espande un segreto maestro tramite una KDF, rendendo riproducibile l'intero albero di chiavi da un singolo backup.</li>
+                    <li><strong>Crittografia asimmetrica:</strong> si basa su funzioni trapdoor (ECDLP) per legare chiave privata \(k\) e pubblica \(K = k \cdot G\), consentendo firme digitali non ripudiabili (ECDSA) e identità on-chain.</li>
+                    <li><strong>Hash crittografico \(H: \{0,1\}^* \to \{0,1\}^n\):</strong> deterministico, dotato di resistenza alla preimmagine, alla seconda preimmagine e alle collisioni, e criterio di valanga stretto (flip di 1 bit in ingresso cambia ogni bit in uscita con probabilità \(0.5\)).</li>
+                    <li><strong>Checksum vs. Encoding:</strong> il checksum aggiunge ridondanza contro errori <em>accidentali</em> umani o di canale (non contro attaccanti malevoli); l'encoding è una biiezione reversibile (es. binario \(\leftrightarrow\) esadecimale o parole BIP-39) priva di chiavi segrete e quindi con confidenzialità nulla.</li>
+                </ul>
+
+                <h3>2. La pipeline completa a 6 stadi e le sue proprietà statistiche</h3>
+                <div class="pipeline" aria-label="Pipeline Ethereum HD Wallet">
+                    <span class="pipe-step">Entropia 128/256 bit</span>
+                    <span class="pipe-arrow">&rarr;</span>
+                    <span class="pipe-step">BIP-39 (PBKDF2)</span>
+                    <span class="pipe-arrow">&rarr;</span>
+                    <span class="pipe-step">BIP-32 / BIP-44</span>
+                    <span class="pipe-arrow">&rarr;</span>
+                    <span class="pipe-step">secp256k1 (K = kG)</span>
+                    <span class="pipe-arrow">&rarr;</span>
+                    <span class="pipe-step">Keccak-256 (ultimi 20 B)</span>
+                    <span class="pipe-arrow">&rarr;</span>
+                    <span class="pipe-step">EIP-55 Checksum</span>
+                </div>
+
+                <ol>
+                    <li><strong>BIP-39 (Frase mnemonica e Master Seed):</strong> a un'entropia iniziale \(ENT \in \{128, 256\}\) bit si accodano i primi \(ENT/32\) bit di \(\text{SHA-256}(ENT)\) (4 bit per 12 parole, 8 bit per 24). I 132 bit (o 264) sono divisi in blocchi da 11 bit (\(2^{11} = 2048\) parole). La frase passa poi in <strong>PBKDF2-HMAC-SHA512</strong> (2.048 iterazioni, salt <code>"mnemonic" || passphrase</code>) producendo un master seed di 512 bit. <em>Punto statistico cruciale:</em> lo stretching produce 512 bit indistinguibili da rumore uniforme, ma l'entropia di Shannon effettiva resta limitata ai 128 bit originari (salvo passphrase).</li>
+                    <li><strong>BIP-32 (Alberi HD) &amp; BIP-44 (Path semantico):</strong> HMAC-SHA512 divide il master seed in Master Private Key \(k_m\) (256 bit) e Master Chain Code \(c_m\) (256 bit). La derivazione <em>Normale</em> (\(i &lt; 2^{31}\)) usa la chiave pubblica padre \(K_{\text{par}}\), abilitando wallet <em>watch-only</em> (<code>xpub</code>), ma con una vulnerabilità strutturale: la fuga combinata di una singola chiave privata figlia e dell'<code>xpub</code> permette di recuperare algebricamente \(k_{\text{par}}\). La derivazione <em>Hardened</em> (\(i \ge 2^{31}\), indicata \(i'\)) usa \(k_{\text{par}}\) e isola completamente i rami. BIP-44 standardizza il percorso Ethereum <code>m/44'/60'/0'/0/x</code> per garantire interoperabilità fra wallet diversi.</li>
+                    <li><strong>secp256k1:</strong> la foglia dell'albero è \(k \in [1, n-1]\) (\(n \approx 1.158 \times 10^{77}\)), da cui \(K = k \cdot G = (x, y)\) (64 byte non compressi). Complessità diretta \(O(\log k)\); inversa \(O(\sqrt{n}) \approx 2^{128}\) via Pollard's Rho.</li>
+                    <li><strong>Keccak-256 &amp; Indirizzo grezzo:</strong> Ethereum applica \(\text{Keccak-256}(x \parallel y)\) (omettendo il prefisso <code>0x04</code>) e tronca agli <strong>ultimi 20 byte</strong> (160 bit, 40 caratteri hex). Lo spazio indirizzi è \(2^{160} \approx 1.46 \times 10^{48}\): per il <strong>Paradosso del Compleanno</strong> una collisione arbitraria costa \(\approx 2^{80}\) operazioni, mentre un attacco mirato di seconda preimmagine ne richiede \(2^{160}\).</li>
+                    <li><strong>EIP-55 (Checksum su maiuscole/minuscole):</strong> calcola \(H = \text{Keccak-256}(\text{address}_{\text{lower}})\); per ogni posizione \(i \in [0, 39]\), se il carattere è una lettera <code>a–f</code>, viene resa maiuscola se e solo se l'\(i\)-esimo nibble hex di \(H\) è \(\ge 8\). Poiché la probabilità che una posizione sia alfabetica è \(6/16 = 0.375\), il numero atteso di lettere è:
+                    <div class="math-display">
+                        $$\mathbb{E}[\text{lettere}] = 40 \times \frac{6}{16} = 15 \implies P(\text{errore non rilevato}) \approx 2^{-15} = \frac{1}{32\,768} \approx 0.00305\%$$
+                    </div>
+                    Si ottengono in media 15 bit di checksum a <strong>zero byte di overhead</strong>.</li>
+                </ol>
+
+                <h3>3. Divergenza architetturale: SHA-2 vs. Keccak-256 vs. NIST SHA3-256</h3>
+                <div class="table-wrap">
+                    <table class="academic">
+                        <thead>
+                            <tr>
+                                <th>Aspetto</th>
+                                <th>SHA-2 (SHA-256 / SHA-512)</th>
+                                <th>Keccak-256 (Ethereum)</th>
+                                <th>NIST SHA3-256 (FIPS 202)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Costruzione interna</strong></td>
+                                <td>Merkle-Damgård (compressione Davies-Meyer)</td>
+                                <td>Sponge (\(b = r + c = 1600\) bit, 24 round <code>Keccak-f[1600]</code>)</td>
+                                <td>Sponge (\(b = r + c = 1600\) bit, 24 round <code>Keccak-f[1600]</code>)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Length-extension attack</strong></td>
+                                <td>Vulnerabile (richiede wrapper HMAC in BIP-32/39)</td>
+                                <td>Nativamente immune (capacità nascosta \(c\))</td>
+                                <td>Nativamente immune (capacità nascosta \(c\))</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Byte di padding</strong></td>
+                                <td>Padding Merkle-Damgård + lunghezza 64/128 bit</td>
+                                <td><code>0x01</code> (Ethereum Frontier lanciato luglio 2015)</td>
+                                <td><code>0x06</code> (suffisso domain-separation <code>01</code>, agosto 2015)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="oral-box">
+                    <div class="oral-header">Traccia per l'orale &amp; possibili domande</div>
+                    <div class="oral-pitch">
+                        <strong>Come sintetizzarlo in 30 secondi:</strong> «HW 0b collega l'algebra astratta di HW 0a a un'architettura reale di produzione: un wallet Ethereum. Mostra perché non basta una singola primitiva crittografica, separando gestione dell'entropia e key stretching (BIP-39/32/44), trapdoor asimmetrica (secp256k1), compressione one-way (Keccak-256) e rilevazione di errori di battitura a zero overhead (EIP-55).»
+                    </div>
+                    <details class="qa-item">
+                        <summary>Perché Keccak-256 di Ethereum produce hash diversi da SHA3-256 dello standard NIST?</summary>
+                        <div class="qa-answer">Per una differenza storica nel padding: Ethereum ha lanciato la rete Frontier nel luglio 2015 usando il padding originale di Keccak (<code>0x01</code>), un mese prima che il NIST pubblicasse lo standard finale FIPS 202 (agosto 2015), il quale aggiunge i 2 bit di separazione di dominio <code>01</code> prima di <code>pad10*1</code>, trasformando il byte di padding in <code>0x06</code>.</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Perché BIP-32 usa derivazione hardened per i primi tre livelli di BIP-44 (44'/60'/0')?</summary>
+                        <div class="qa-answer">Perché nella derivazione normale conoscere contemporaneamente la chiave pubblica estesa del padre (<code>xpub</code>) e una singola chiave privata figlia permette di invertire l'addizione modulare e ricavare la chiave privata padre, compromettendo l'intero account. La derivazione hardened isola i livelli superiori (coin e account) da questo rischio.</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Perché PBKDF2-HMAC-SHA512 non aumenta l'entropia di Shannon di una frase da 12 parole?</summary>
+                        <div class="qa-answer">Per il <em>Data Processing Inequality</em> della teoria dell'informazione: una funzione deterministica non può creare nuova entropia. PBKDF2 fa <em>key stretching</em> (rallenta il brute-force aumentando il costo computazionale di ciascun tentativo), ma lo spazio dei segreti resta di \(2^{128}\) possibilità.</div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- HW 1a                                                     -->
+            <!-- ========================================================= -->
+            <section class="chapter" id="hw-1a">
+                <div class="chapter-head">
+                    <div>
+                        <span class="chapter-num">Homework 1a · Parte I: Implementazione Crittografica</span>
+                        <h2>Schema Toy ECC su secp256k1 e Cifratura EC-ElGamal da Zero</h2>
+                    </div>
+                    <a class="hw-link" href="../homework_1a/index.html">Apri homework_1a &rarr;</a>
+                </div>
+
+                <h3>1. Fondamenti teorici</h3>
+                <p>
+                    Qui si abbandona il piccolo modulo \(p = 17\) per implementare da zero, senza librerie crittografiche esterne, la vera curva Koblitz <strong>secp256k1</strong> definita nello standard SEC 2:
+                </p>
+                <div class="math-display">
+                    $$y^2 \equiv x^3 + 7 \pmod{p}, \qquad p = 2^{256} - 2^{32} - 977$$
+                </div>
+                <p>
+                    Il generatore standard \(G = (G_x, G_y)\) genera l'intero gruppo (cofattore \(h = 1\)) di ordine primo \(n \approx 1.1579 \times 10^{77} \approx 2^{256}\). Per scopi didattici lo schema è reso intenzionalmente "toy" confinando la sola chiave privata \(d\) nell'intervallo \([1, 50\,000]\): la curva è identica a quella di Bitcoin, ma l'entropia della chiave crolla da \(256\) bit a \(\log_2(50\,000) \approx 15.61\) bit.
+                </p>
+                <p>
+                    Per cifrare un messaggio codificato nel punto \(M \in E(\mathbb{F}_p)\) verso il destinatario con chiave pubblica \(Q = d \cdot G\), il protocollo <strong>EC-ElGamal</strong> estrae un nonce effimero casuale \(k \in [1, n-1]\) e invia la coppia di punti:
+                </p>
+                <div class="math-display">
+                    $$C_1 = k \cdot G, \qquad S = k \cdot Q, \qquad C_2 = M + S$$
+                </div>
+                <p>
+                    Il destinatario, unico possessore di \(d\), ricostruisce il segreto condiviso grazie alla commutatività della moltiplicazione scalare:
+                </p>
+                <div class="math-display">
+                    $$d \cdot C_1 = d \cdot (k \cdot G) = k \cdot (d \cdot G) = k \cdot Q = S \implies C_2 - S = (M + S) - S = M$$
+                </div>
+
+                <h3>2. Cosa succede nel codice passo passo</h3>
+                <p>
+                    Il cuore matematico è interamente in <code>homework_1a/js/ecc.js</code> (463 righe), affiancato dallo stepper didattico in <code>js/steps.js</code>:
+                </p>
+                <ol>
+                    <li><strong>Aritmetica a 256 bit con <code>BigInt</code>:</strong> il tipo <code>Number</code> in JS è un float IEEE 754 a 64 bit esatto solo fino a \(2^{53} - 1\); usare <code>BigInt</code> è obbligatorio per aritmetica modulare a 256 bit. <code>modPow</code> implementa l'esponenziazione veloce <em>square-and-multiply</em>.</li>
+                    <li><strong>Radice quadrata modulare veloce (<code>modSqrt</code>):</strong> poiché per secp256k1 vale \(p \equiv 3 \pmod{4}\), se \(r\) è residuo quadratico una sua radice è calcolata in un colpo solo come \(y = r^{(p+1)/4} \bmod p\), verificando poi \(y^2 \equiv r \pmod{p}\).</li>
+                    <li><strong>Double-and-Add (<code>scalarMult</code>):</strong> scorre i bit di \(k\) dal più significativo al meno significativo: ad ogni bit raddoppia l'accumulatore (<code>pointDouble</code>) e, se il bit è <code>1</code>, somma \(P\) (<code>pointAdd</code>). La complessità scende da \(O(k)\) a \(O(\log_2 k)\) — massimo 256 raddoppi e in media 128 addizioni anche per scalari a 256 bit.</li>
+                    <li><strong>Generazione uniforme senza bias (<code>randomInRange</code>):</strong> usa il CSPRNG del browser (<code>crypto.getRandomValues</code>) combinato con <strong>rejection sampling</strong> (scartando i campioni \(\ge \text{range}\)) per eliminare il <em>modulo bias</em> che si avrebbe riducendo un intero casuale con l'operatore <code>%</code>.</li>
+                    <li><strong>Codifica testo \(\to\) punto con metodo di Koblitz (<code>encodeToPoint</code>):</strong> EC-ElGamal cifra punti, non stringhe. Il testo UTF-8 è diviso in blocchi da 29 byte preceduti da un byte sentinella <code>0x01</code> (preserva eventuali zeri iniziali e permette di rilevare chiavi errate in decifratura), ottenendo un intero \(m &lt; 2^{240}\). Si provano ascisse \(x = m \cdot 256 + j\) (\(j = 0, \dots, 255\)) finché \(x^3 + 7\) è residuo quadratico mod \(p\): poiché metà degli elementi di \(\mathbb{F}_p\) sono quadrati, servono in media 2 tentativi e la probabilità di fallimento è \(\approx 2^{-256}\). La decodifica è semplicemente \(m = \lfloor x / 256 \rfloor\).</li>
+                    <li><strong>Serializzazione compressa SEC 1 (<code>compressPoint</code> / <code>decompressPoint</code>):</strong> poiché per ogni \(x\) esistono due radici opposte \(y\) e \(p - y\) (una pari e una dispari, essendo \(p\) dispari), un punto a 64 byte viene compresso in 33 byte: prefisso <code>02</code> (se \(y\) pari) o <code>03</code> (se \(y\) dispari) seguito dai 32 byte di \(x\). Ogni blocco cifrato \((C_1 \parallel C_2)\) occupa esattamente 132 caratteri esadecimali.</li>
+                </ol>
+
+                <div class="callout callout-practice">
+                    <div class="callout-title">Risvolti pratici</div>
+                    La scelta di un nonce \(k\) fresco e casuale per <em>ogni</em> blocco rende EC-ElGamal una cifratura <strong>probabilistica</strong> (sicurezza IND-CPA): cifrare due volte la stessa parola produce coppie \((C_1, C_2)\) completamente diverse. Al contrario, riutilizzare lo stesso nonce \(k\) su due blocchi \(M_1, M_2\) esporrebbe subito la differenza \(C_{2,1} - C_{2,2} = M_1 - M_2\), proprio come il riutilizzo del nonce in ECDSA espone la chiave privata.
+                </div>
+
+                <div class="oral-box">
+                    <div class="oral-header">Traccia per l'orale &amp; possibili domande</div>
+                    <div class="oral-pitch">
+                        <strong>Come presentarlo in 30 secondi:</strong> «In HW 1a ho implementato da zero in JavaScript con <code>BigInt</code> la curva reale secp256k1 e il protocollo asimmetrico EC-ElGamal. L'esercizio dimostra due lezioni pratiche: prima, come trasformare testo arbitrario in punti di curva (Koblitz) e trasmetterli in formato compresso SEC 1; seconda, che anche la curva più robusta diventa insicura se lo spazio delle chiavi viene ridotto a 50.000 valori.»
+                    </div>
+                    <details class="qa-item">
+                        <summary>Perché si usa il rejection sampling in <code>randomInRange</code> anziché fare <code>rand % range</code>?</summary>
+                        <div class="qa-answer">Se \(2^L\) non è multiplo esatto di \(\text{range}\), l'operatore modulo assegna una probabilità leggermente maggiore ai residui più piccoli (<em>modulo bias</em>). Il rejection sampling scarta i valori \(\ge \text{range}\) garantendo una distribuzione discreta esattamente uniforme.</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Come fa <code>decryptBlock</code> a sapere se la chiave privata \(d\) è sbagliata?</summary>
+                        <div class="qa-answer">Ogni blocco in chiaro viene prefissato con il byte sentinella <code>0x01</code> prima della codifica di Koblitz. Con una chiave errata il punto decifrato \(M'\) è un punto casuale sulla curva e la probabilità che i byte estratti da \(\lfloor M'.x / 256 \rfloor\) inizino con <code>0x01</code> e rispettino la lunghezza massima del blocco è trascurabile.</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Quanto guadagniamo con Double-and-Add rispetto alla somma ripetuta?</summary>
+                        <div class="qa-answer">Passiamo da complessità esponenziale nella lunghezza in bit della chiave \(O(k) = O(2^b)\) a complessità lineare nel numero di bit \(O(\log k) = O(b)\). Per \(k \approx 2^{256}\), la somma ripetuta è fisicamente impossibile mentre Double-and-Add richiede poche centinaia di operazioni di gruppo.</div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- HW 1b                                                     -->
+            <!-- ========================================================= -->
+            <section class="chapter" id="hw-1b">
+                <div class="chapter-head">
+                    <div>
+                        <span class="chapter-num">Homework 1b · Parte I: Crittanalisi Statistica &amp; Paper</span>
+                        <h2>Crittanalisi Chi-Quadro su Cesare vs. Attacco Brute-Force su Toy ECC</h2>
+                    </div>
+                    <a class="hw-link" href="../homework_1b/index.html">Apri homework_1b &rarr;</a>
+                </div>
+
+                <h3>1. Fondamenti teorici</h3>
+                <p>
+                    Homework 1b (corredato dal report tecnico <code>paper_hw_1b.pdf</code>) confronta formalmente ed empiricamente due mondi: la crittografia classica monoalfabetica (Cifrario di Cesare) e la crittografia asimmetrica probabilistica (Toy ECC e secp256k1 reale).
+                </p>
+                <p>
+                    Nel cifrario di Cesare \(y = (x + k) \bmod 26\) la mappa è una permutazione deterministica senza memoria su \(\mathbb{Z}_{26}\): conserva integralmente le frequenze dei monogrammi (e l'entropia del testo), violando la segretezza perfetta di Shannon (1949). Dato un testo cifrato di \(N\) lettere e il vettore delle frequenze teoriche della lingua \(\mathbf{p} = (p_{\text{A}}, \dots, p_{\text{Z}})\), per ogni shift candidato \(k \in \{1, \dots, 25\}\) si calcola la <strong>statistica Chi-quadrato di bontà di adattamento</strong> di Pearson:
+                </p>
+                <div class="math-display">
+                    $$\chi^2(k) = \sum_{i=\text{A}}^{\text{Z}} \frac{\bigl(O_i(k) - E_i\bigr)^2}{E_i} = N \sum_{i=\text{A}}^{\text{Z}} \frac{\bigl(\hat{p}_{(i+k)\bmod 26} - p_i\bigr)^2}{p_i}, \qquad \hat{k} = \arg\min_{k \in \{1,\dots,25\}} \chi^2(k)$$
+                </div>
+                <p>
+                    dove \(O_i(k)\) sono le occorrenze osservate della lettera \(i\) decifrando con \(k\), \(E_i = N p_i\) quelle attese e \(\hat{p}_i = O_i/N\). Modellando i conteggi come una multinomiale, \(\operatorname{Var}(\hat{p}_i) = p_i(1-p_i)/N\):
+                </p>
+                <ul>
+                    <li><strong>Regime di campioni corti (\(N &lt; 15\)):</strong> l'errore standard è dello stesso ordine di grandezza delle probabilità \(p_i\); fluttuazioni campionarie possono azzerare vocali comuni e far apparire consonanti rare, inducendo falsi positivi.</li>
+                    <li><strong>Regime asintotico (\(N &gt; 150\)):</strong> per la <strong>Legge dei Grandi Numeri</strong> \(\hat{p}_i \to p_i\). Per lo shift corretto \(\chi^2(k_{\text{true}})\) converge a una variabile Chi-quadrato centrale con valore atteso \(df = 26 - 1 = 25\); per qualsiasi shift errato diverge linearmente in \(N\): \(\mathbb{E}[\chi^2(k)] \approx 25 + N \cdot \Delta(k) \to \infty\).</li>
+                    <li><strong>Italiano vs. Inglese (Indice di Coincidenza di Friedman):</strong> in italiano le quattro vocali E (11.79%), A (11.74%), I (11.28%), O (9.83%) concentrano il 44.6% della massa, generando \(IC_{\text{Ita}} \approx 0.0738 &gt; IC_{\text{Eng}} \approx 0.0667 \gg IC_{\text{Unif}} \approx 0.0385\): la "buca di potenziale" di \(\chi^2(k)\) attorno alla chiave vera è ancora più profonda.</li>
+                </ul>
+
+                <div class="table-wrap">
+                    <table class="academic">
+                        <thead>
+                            <tr>
+                                <th>Schema Crittografico</th>
+                                <th>Spazio Chiavi \(|\mathcal{K}|\)</th>
+                                <th>Entropia \(H(\mathcal{K})\)</th>
+                                <th>Attacco Statistico</th>
+                                <th>Attacco Esaustivo / ECDLP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Cesare</strong></td>
+                                <td>\(25\)</td>
+                                <td>\(4.64\text{ bit}\)</td>
+                                <td>Vulnerabile (\(\chi^2\), 100% per \(N &gt; 150\))</td>
+                                <td>Banale (&lt; 1 ms)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Toy ECC (secp256k1)</strong></td>
+                                <td>\(5 \times 10^4\)</td>
+                                <td>\(15.61\text{ bit}\)</td>
+                                <td>Immune (cifratura IND-CPA, istogramma piatto)</td>
+                                <td>Rotto in \(1.2\text{--}3.5\text{ s}\) (\(\approx 12\,500\text{ op/s}\))</td>
+                            </tr>
+                            <tr>
+                                <td><strong>secp256k1 standard</strong></td>
+                                <td>\(\approx 1.16 \times 10^{77}\)</td>
+                                <td>\(256\text{ bit}\)</td>
+                                <td>Immune</td>
+                                <td>Pollard's Rho: \(\sqrt{\pi n / 2} \approx 4.26 \times 10^{38}\text{ op}\)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>2. Cosa succede nel codice passo passo</h3>
+                <ul>
+                    <li><code>homework_1b/js/caesar.js</code>: implementa <code>encrypt</code>/<code>decrypt</code>, le tabelle di frequenza per italiano e inglese (<code>FREQUENCIES</code>), <code>chiSquaredAttack(ciphertext, lang)</code> (testa tutti i 25 shift e ordina per \(\chi^2\) crescente) e <code>testLengthVulnerability</code> (tronca progressivamente il testo a 10, 25, 60, 150, 300 lettere per dimostrare empiricamente il passaggio da fallimento a successo).</li>
+                    <li><code>homework_1b/js/ecc.js</code> &amp; <code>app.js</code>: <code>ECC.bruteForceECDLP(targetQ, maxKey)</code> risolve il problema del logaritmo discreto sfruttando la <strong>somma incrementale</strong> \(P_1 = G,\; P_{i+1} = P_i + G\) fino a trovare \(P_d = Q\), risparmiando il costo di un <code>scalarMult</code> completo ad ogni iterazione (una sola <code>pointAdd</code> per passo, \(\approx 12\,500\text{ addizioni/s}\) su V8). Una volta recuperato \(d\), l'app decifra automaticamente il testo cifrato come prova di compromissione.</li>
+                    <li><code>homework_1b/js/charts.js</code> (Chart.js): produce 4 grafici comparativi — frequenze plaintext vs teoriche, traslazione rigida di Cesare, distribuzione piatta dei simboli hex di EC-ElGamal (entropia massima), e profilo \(\chi^2(k)\) sui 25 shift con il minimo isolato sulla chiave corretta.</li>
+                </ul>
+
+                <div class="callout callout-practice">
+                    <div class="callout-title">Risvolti pratici e limiti fisici</div>
+                    Nel paper viene quantificata l'incommensurabilità tra Toy ECC e secp256k1 reale: con la stessa ricerca incrementale su V8 servirebbero \(\approx 1.47 \times 10^{65}\) anni; persino con Pollard's Rho su un supercomputer planetario da \(10^{20}\text{ op/s}\) servirebbero \(\approx 5.51 \times 10^{10}\) anni (\(\sim 4\) volte l'età dell'Universo), senza contare il <strong>limite termodinamico di Landauer</strong> (\(\sim 10^{18}\text{ J}\) solo per le transizioni logiche irreversibili di \(2^{128}\) operazioni). Morale ingegneristica: l'algoritmo perfetto non salva da una chiave a bassa entropia.
+                </div>
+
+                <div class="oral-box">
+                    <div class="oral-header">Traccia per l'orale &amp; possibili domande</div>
+                    <div class="oral-pitch">
+                        <strong>Come presentarlo in 30 secondi:</strong> «HW 1b dimostra il ruolo della statistica nella sicurezza: su Cesare il test del Chi-quadrato individua la chiave automaticamente purché la lunghezza del testo attivi la Legge dei Grandi Numeri (\(N &gt; 150\)). Su EC-ElGamal il nonce casuale appiattisce completamente le frequenze rendendo inefficace la crittanalisi statistica, ma la restrizione artificiale a 50.000 chiavi consente di risolvere l'ECDLP per addizione incrementale in pochi secondi.»
+                    </div>
+                    <details class="qa-item">
+                        <summary>Perché la statistica \(\chi^2\) per lo shift corretto si stabilizza attorno a 25 al crescere di \(N\)?</summary>
+                        <div class="qa-answer">Perché sotto l'ipotesi nulla (il testo decifrato è estratto dalla distribuzione linguistica \(\mathbf{p}\) su 26 categorie), la statistica di Pearson segue asintoticamente una distribuzione \(\chi^2\) con \(df = 26 - 1 = 25\) gradi di libertà, la cui media è esattamente \(df = 25\). Per gli shift sbagliati invece il termine sistematico \(N \cdot \Delta(k)\) cresce linearmente con \(N\).</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Perché nell'attacco a Toy ECC usiamo \(P_{i+1} = P_i + G\) invece di ricalcolare <code>scalarMult(i, G)</code>?</summary>
+                        <div class="qa-answer">Perché <code>scalarMult(i, G)</code> richiede circa \(\log_2(i)\) raddoppi e addizioni per ogni candidato (circa 15–20 operazioni di gruppo per chiave), mentre l'addizione incrementale riutilizza il punto precedente eseguendo una sola <code>pointAdd</code> per iterazione, accelerando la scansione di oltre un ordine di grandezza.</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Perché l'istogramma esadecimale del ciphertext ECC è uniforme?</summary>
+                        <div class="qa-answer">Perché ciascun blocco cifra \(C_2 = M + kQ\) con un nonce casuale \(k\) uniforme in \([1, n-1]\). L'aggiunta di \(kQ\) agisce come una maschera casuale nel gruppo ciclico \(E(\mathbb{F}_p)\), distruggendo ogni correlazione tra frequenze del testo in chiaro e coordinate dei punti trasmessi.</div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- HW 2                                                      -->
+            <!-- ========================================================= -->
+            <section class="chapter" id="hw-2">
+                <div class="chapter-head">
+                    <div>
+                        <span class="chapter-num">Homework 2 · Parte II: Processi Stocastici</span>
+                        <h2>Simulazione di Processi Bernoulli e Rademacher, Random Walk, LLN e CLT</h2>
+                    </div>
+                    <a class="hw-link" href="../homework_2/index.html">Apri homework_2 &rarr;</a>
+                </div>
+
+                <h3>1. Fondamenti teorici</h3>
+                <p>
+                    Consideriamo un processo stocastico a tempo discreto formato da una successione di variabili aleatorie i.i.d. \(\{X_t\}_{t=1}^n\) e il corrispondente processo delle somme parziali (<em>Random Walk</em>) \(S_0 = 0,\; S_n = \sum_{t=1}^n X_t\):
+                </p>
+                <div class="table-wrap">
+                    <table class="academic">
+                        <thead>
+                            <tr>
+                                <th>Modello</th>
+                                <th>Supporto di \(X_t\)</th>
+                                <th>Media per passo \(\mu = \mathbb{E}[X_t]\)</th>
+                                <th>Varianza per passo \(\sigma^2 = \operatorname{Var}(X_t)\)</th>
+                                <th>Momenti di \(S_n\)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Bernoulli</strong></td>
+                                <td>\(\{0, 1\}\) con \(P(1)=p\)</td>
+                                <td>\(p\)</td>
+                                <td>\(p(1-p)\)</td>
+                                <td>\(\mathbb{E}[S_n]=np,\; \operatorname{Var}(S_n)=np(1-p)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Rademacher</strong></td>
+                                <td>\(\{-1, +1\}\) con \(P(+1)=p\)</td>
+                                <td>\(2p - 1\)</td>
+                                <td>\(4p(1-p)\)</td>
+                                <td>\(\mathbb{E}[S_n]=n(2p-1),\; \operatorname{Var}(S_n)=4np(1-p)\)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    Si noti la relazione lineare \(X_t^{\text{Rad}} = 2 X_t^{\text{Bern}} - 1\), da cui discendono immediatamente \(\mu_{\text{Rad}} = 2p - 1\) e \(\sigma^2_{\text{Rad}} = 4p(1-p)\) (nel caso simmetrico \(p = 0.5\): \(\mu = 0, \sigma^2 = 1\)). Per linearità del valore atteso e indipendenza degli incrementi, la dispersione di \(S_n\) attorno alla retta di deriva \(t \cdot \mu\) cresce come \(\sigma\sqrt{n}\).
+                </p>
+                <p>
+                    I due pilastri asintotici verificati empiricamente sono:
+                </p>
+                <div class="math-display">
+                    $$\text{LLN (Legge Forte dei Grandi Numeri): } \frac{S_n}{n} \xrightarrow{\text{q.c.}} \mu \quad \text{con } \operatorname{Var}\!\left(\frac{S_n}{n}\right) = \frac{\sigma^2}{n} \to 0$$
+                    $$\text{CLT (Teorema del Limite Centrale): } Z_n = \frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1)$$
+                </div>
+
+                <h3>2. Cosa succede nel codice passo passo</h3>
+                <p>
+                    In <code>homework_2/js/simulation.js</code> la classe <code>StochasticSimulator</code> esegue la simulazione Monte Carlo di \(m\) traiettorie indipendenti (es. \(m\) attaccanti su \(n\) sistemi) utilizzando <code>Float64Array</code> per efficienza di memoria:
+                </p>
+                <ol>
+                    <li><code>getTheoreticalMoments(model, p, n)</code> calcola analiticamente \(\mu\), \(\sigma^2\), \(\mathbb{E}[S_n]\) e \(\sigma(S_n)\).</li>
+                    <li><code>run({ model, n, m, p })</code> genera per ciascuna delle \(m\) traiettorie i passi \(t = 1, \dots, n\) con <code>Math.random() &lt; p</code>, accumulando la traiettoria \(S_t\) e aggiornando <code>stepMeanAccumulator[t]</code> per la media empirica istante per istante.</li>
+                    <li>Al tempo finale \(t = n\) salva quattro quantità: somma finale \(S_n\), media campionaria \(S_n/n\) (LLN), scala grezza \(S_n/\sqrt{n}\) e variabile standardizzata \(Z_n = (S_n - n\mu)/(\sigma\sqrt{n})\) (CLT).</li>
+                    <li><code>generateStandardNormalPdf</code> campiona \(\phi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^2/2}\) su \([-4, 4]\) per sovrapporla all'istogramma normalizzato nei 4 grafici Plotly gestiti da <code>app.js</code> (traiettorie nel tempo, distribuzione di \(S_n\), concentrazione di \(S_n/n\) e convergenza di \(Z_n\) a \(\mathcal{N}(0,1)\)).</li>
+                </ol>
+
+                <div class="callout callout-practice">
+                    <div class="callout-title">Risvolti pratici</div>
+                    La simulazione rende visibile una distinzione che spesso trae in inganno: mentre la <strong>somma</strong> \(S_n\) si disperde sempre di più (deviazione standard \(\propto \sqrt{n}\), quindi l'inviluppo delle traiettorie si allarga come una parabola), la <strong>media</strong> \(S_n / n\) si concentra sempre di più attorno a \(\mu\) (deviazione standard \(\propto 1/\sqrt{n}\)). In sicurezza informatica questo spiega perché stimare il tasso di compromissione su pochi sistemi è rumoroso, mentre su grandi flotte converge alla probabilità reale \(p\) con fluttuazioni gaussiane prevedibili.
+                </div>
+
+                <div class="oral-box">
+                    <div class="oral-header">Traccia per l'orale &amp; possibili domande</div>
+                    <div class="oral-pitch">
+                        <strong>Come presentarlo in 30 secondi:</strong> «In HW 2 ho formalizzato e simulato i processi a incrementi i.i.d. Bernoulli e Rademacher su \(m\) traiettorie lunghe \(n\) passi. I quattro grafici mostrano simultaneamente la crescita diffusiva \(\propto \sqrt{n}\) del random walk, la concentrazione della media \(S_n/n\) verso \(\mu\) (LLN) e la convergenza in distribuzione dello scarto standardizzato \(Z_n\) alla gaussiana \(\mathcal{N}(0,1)\) (CLT).»
+                    </div>
+                    <details class="qa-item">
+                        <summary>Qual è la differenza di scala tra LLN e CLT?</summary>
+                        <div class="qa-answer">La LLN divide \(S_n\) per \(n\), schiacciando la varianza a \(\sigma^2/n \to 0\) e facendo degenerare la distribuzione su una massa puntuale in \(\mu\). Il CLT centra \(S_n - n\mu\) e divide per \(\sqrt{n}\) (la scala naturale delle fluttuazioni), mantenendo varianza unitaria non degenere e rivelando la forma gaussiana limite.</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Cosa succede al CLT quando \(p\) è molto vicino a 0 o a 1?</summary>
+                        <div class="qa-answer">Il CLT vale comunque asintoticamente per \(n \to \infty\), ma per \(n\) finito la convergenza è più lenta perché la distribuzione di Bernoulli diventa fortemente asimmetrica (skewness \(\frac{1-2p}{\sqrt{p(1-p)}}\) elevata; per il teorema di Berry-Esseen l'errore di approssimazione normale dipende dal terzo momento assoluto).</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Quale è la relazione esatta tra la distribuzione di \(S_n\) nel caso Bernoulli e la Binomiale?</summary>
+                        <div class="qa-answer">Nel modello Bernoulli \(\{0,1\}\), la somma \(S_n = \sum_{t=1}^n X_t\) segue esattamente una distribuzione \(\operatorname{Bin}(n, p)\). Il CLT in questo caso coincide con il teorema storico di De Moivre-Laplace.</div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- HW 3                                                      -->
+            <!-- ========================================================= -->
+            <section class="chapter" id="hw-3">
+                <div class="chapter-head">
+                    <div>
+                        <span class="chapter-num">Homework 3 · Parte II: Calcolo Incrementale &amp; Stimatori</span>
+                        <h2>Algoritmo di Welford/Knuth, Stabilità Numerica e Non Distorsione degli Stimatori</h2>
+                    </div>
+                    <a class="hw-link" href="../homework_3/index.html">Apri homework_3 &rarr;</a>
+                </div>
+
+                <h3>1. Fondamenti teorici</h3>
+                <p>
+                    <strong>Esercizio 1 — Varianza incrementale e cancellazione catastrofica:</strong> la formula scolastica a un passo per la somma dei quadrati degli scarti,
+                </p>
+                <div class="math-display">
+                    $$SS_{\text{naïve}} = \sum_{i=1}^n x_i^2 - \frac{1}{n}\left(\sum_{i=1}^n x_i\right)^2$$
+                </div>
+                <p>
+                    è algebricamente identica a \(\sum (x_i - \bar{x})^2\), ma in aritmetica in virgola mobile IEEE 754 (53 bit di mantissa, \(\approx 15\text{--}17\) cifre decimali) diventa disastrosa quando i dati hanno media grande e varianza piccola (es. \(10^9 + 1, 10^9 + 2, 10^9 + 3\)): sottrarre due numeri quasi uguali dell'ordine di \(10^{18}\) cancella quasi tutte le cifre significative (<strong>cancellazione catastrofica</strong>), producendo varianze nulle o persino negative.
+                </p>
+                <p>
+                    L'<strong>algoritmo di Welford (1962)</strong>, nella formulazione di Donald Knuth (<em>TAOCP</em>, Vol. 2, §4.2.2), risolve il problema in <strong>un solo passaggio</strong> e spazio \(O(1)\) mantenendo i registri \((k, \mu_k, M_{2,k})\) con tre righe esatte di aggiornamento:
+                </p>
+                <div class="math-display">
+                    $$\delta_k = x_k - \mu_{k-1}, \qquad \mu_k = \mu_{k-1} + \frac{\delta_k}{k}, \qquad M_{2,k} = M_{2,k-1} + \delta_k \cdot (x_k - \mu_k)$$
+                </div>
+                <p>
+                    Si noti il dettaglio decisivo della terza riga: il secondo fattore \((x_k - \mu_k)\) usa la media <em>appena aggiornata</em> \(\mu_k\). L'identità algebrica \(M_{2,k} - M_{2,k-1} = (x_k - \mu_{k-1})(x_k - \mu_k)\) garantisce che ogni incremento sia non negativo e privo di sottrazione tra grandi somme di quadrati.
+                </p>
+                <p>
+                    <strong>Esercizio 2 — Correzione di Bessel e non distorsione (unbiasedness):</strong> stimando la varianza della popolazione \(\sigma^2\) usando la media campionaria \(\bar{X}\) al posto della media vera \(\mu\) (ignota), si perde un grado di libertà poiché \(\bar{X}\) minimizza la somma dei quadrati degli scarti:
+                </p>
+                <div class="math-display">
+                    $$\mathbb{E}\!\left[\frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^2\right] = \frac{n-1}{n}\,\sigma^2 \implies S^2 = \frac{M_{2,n}}{n-1} \quad \text{soddisfa } \mathbb{E}[S^2] = \sigma^2$$
+                </div>
+                <p>
+                    Analogamente, per linearità del valore atteso \(\mathbb{E}[\bar{X}] = \mu\) e \(\operatorname{Var}(\bar{X}) = \sigma^2 / n\) (errore standard \(SE = \sigma / \sqrt{n}\)).
+                </p>
+
+                <h3>2. Cosa succede nel codice passo passo</h3>
+                <ul>
+                    <li><code>homework_3/js/welford.js</code>: espone la classe <code>WelfordAccumulator</code> (con il blocco a 3 righe in <code>update(x)</code> e i getter <code>sampleVariance = M2 / (count - 1)</code> e <code>populationVariance = M2 / count</code>), la funzione pura <code>welfordStep</code> per la tabella cronologica passo passo dell'Esercizio 1, e <code>compareNaiveVsWelford(values)</code> che confronta Welford, formula naïve one-pass e formula two-pass (ground truth) su dati ad alta magnitudo per evidenziare il collasso della formula naïve.</li>
+                    <li><code>homework_3/js/simulation.js</code>: <code>PenetrationSimulation.run({ m, n, distType })</code> simula \(m\) hacker che attaccano ciascuno \(n\) sistemi indipendenti con punteggi in \(\{0, \dots, 10\}\) estratti da due modelli a momenti esatti noti:
+                        <ul>
+                            <li>Uniforme discreta \(U\{0, 10\}\) (\(K = 11\) esiti): \(\mu = 5.0\), \(\sigma^2 = (K^2 - 1)/12 = 120/12 = 10.0\).</li>
+                            <li>Binomiale \(\operatorname{Bin}(10, 0.5)\): \(\mu = 5.0\), \(\sigma^2 = 10 \cdot 0.5 \cdot 0.5 = 2.5\).</li>
+                        </ul>
+                        Ogni hacker aggiorna il proprio <code>WelfordAccumulator</code> in streaming per \(t = 1, \dots, n\). Alla fine si calcolano la media delle medie \(\bar{\bar{X}}\), la media delle varianze \(\bar{S}^2\) e la varianza tra le medie campionarie \(\operatorname{Var}(\bar{X})\), confrontandole con \(\mu\), \(\sigma^2\) e \(\sigma^2/n\) su 4 grafici Plotly (traiettorie cumulative di media e varianza + istogrammi finali con curva gaussiana \(\mathcal{N}(\mu, \sigma^2/n)\)).</li>
+                </ul>
+
+                <pre><code>// Nucleo a 3 righe di Welford/Knuth (homework_3/js/welford.js)
+this.count += 1;
+const delta = x - this.mean;
+this.mean  += delta / this.count;
+this.M2    += delta * (x - this.mean);   // usa la nuova media!</code></pre>
+
+                <div class="callout callout-practice">
+                    <div class="callout-title">Risvolti pratici</div>
+                    Nei sistemi reali di telemetria, SIEM e monitoraggio di rete non è possibile tenere in RAM miliardi di eventi per fare due passaggi sui dati. Welford consente di calcolare in streaming media, deviazione standard e soglie di anomalia (z-score) con memoria costante \(O(1)\) e immunità alla cancellazione catastrofica (es. su timestamp Unix ad alta magnitudo).
+                </div>
+
+                <div class="oral-box">
+                    <div class="oral-header">Traccia per l'orale &amp; possibili domande</div>
+                    <div class="oral-pitch">
+                        <strong>Come presentarlo in 30 secondi:</strong> «HW 3 affronta due temi strettamente legati: da un lato la stabilità numerica nel calcolo in streaming della varianza con la ricorrenza a 3 righe di Welford/Knuth contro la cancellazione catastrofica della formula naïve; dall'altro la verifica empirica, tramite simulazione di \(m\) campioni di taglia \(n\), della non distorsione di \(\bar{X}\) e \(S^2\) (grazie alla correzione di Bessel \(n-1\)) e del decadimento \(O(1/n)\) della varianza della media campionaria.»
+                    </div>
+                    <details class="qa-item">
+                        <summary>Perché la divisione per \(n\) sottostima la varianza della popolazione e serve \(n - 1\)?</summary>
+                        <div class="qa-answer">Scomponendo \(\sum (X_i - \mu)^2 = \sum (X_i - \bar{X})^2 + n(\bar{X} - \mu)^2\) e prendendo il valore atteso, si ottiene \(n\sigma^2 = \mathbb{E}[\sum(X_i - \bar{X})^2] + n \cdot \frac{\sigma^2}{n}\), da cui \(\mathbb{E}[\sum(X_i - \bar{X})^2] = (n-1)\sigma^2\). Dividere per \(n-1\) compensa esattamente il termine \((\bar{X} - \mu)^2 \ge 0\) perso stimando la media dal campione stesso.</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Se \(S^2\) è uno stimatore corretto di \(\sigma^2\), anche la deviazione standard \(S = \sqrt{S^2}\) è corretta per \(\sigma\)?</summary>
+                        <div class="qa-answer">No! Per la disuguaglianza di Jensen, poiché la funzione radice quadrata è strettamente concava, vale \(\mathbb{E}[\sqrt{S^2}] &lt; \sqrt{\mathbb{E}[S^2]} = \sigma\). \(S\) è quindi leggermente distorto verso il basso per \(n\) piccolo, pur restando asintoticamente corretto (consistente) per \(n \to \infty\).</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Perché nella terza riga di Welford \(M_2\) non può mai diventare negativo?</summary>
+                        <div class="qa-answer">Perché \(\delta_k = x_k - \mu_{k-1}\) e \(x_k - \mu_k = \frac{k-1}{k}(x_k - \mu_{k-1})\) hanno sempre lo stesso segno, quindi il loro prodotto è \(\frac{k-1}{k}\delta_k^2 \ge 0\). Ogni aggiornamento aggiunge una quantità non negativa.</div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- HW 5                                                      -->
+            <!-- ========================================================= -->
+            <section class="chapter" id="hw-5">
+                <div class="chapter-head">
+                    <div>
+                        <span class="chapter-num">Homework 5 · Parte III: Inferenza Bivariata</span>
+                        <h2>Indipendenza Statistica, Tabelle di Contingenza, Test \(\chi^2\) e Causalità</h2>
+                    </div>
+                    <a class="hw-link" href="../homework_5/index.html">Apri homework_5 &rarr;</a>
+                </div>
+
+                <h3>1. Fondamenti teorici</h3>
+                <p>
+                    Dato un dataset bivariato di \(N\) osservazioni \((X, F)\) con \(r\) modalità per \(X\) e \(c\) modalità per \(F\), si costruisce la tabella di contingenza \(r \times c\) dei conteggi congiunti osservati \(O_{ij}\), da cui derivano:
+                </p>
+                <ul>
+                    <li><strong>Frequenze marginali:</strong> totali di riga \(R_i = \sum_{j=1}^c O_{ij}\) (marginale relativa \(\hat{P}(X=x_i) = R_i/N\)) e di colonna \(C_j = \sum_{i=1}^r O_{ij}\) (marginale relativa \(\hat{P}(F=f_j) = C_j/N\)).</li>
+                    <li><strong>Frequenze condizionate:</strong> profili di riga \(\hat{P}(F = f_j \mid X = x_i) = O_{ij}/R_i\) e profili di colonna \(\hat{P}(X = x_i \mid F = f_j) = O_{ij}/C_j\).</li>
+                </ul>
+                <p>
+                    In probabilità e statistica, due variabili \(X\) e \(F\) sono <strong>statisticamente indipendenti</strong> se e solo se la distribuzione congiunta si fattorizza nel prodotto delle marginali, o equivalentemente se le distribuzioni condizionate sono identiche alla marginale per ogni modalità:
+                </p>
+                <div class="math-display">
+                    $$P(X = x_i,\, F = f_j) = P(X = x_i)\,P(F = f_j) \iff P(F = f_j \mid X = x_i) = P(F = f_j) \quad \forall i, j$$
+                </div>
+                <p>
+                    Sotto l'ipotesi nulla di indipendenza \(H_0\), le <strong>frequenze attese</strong> e la <strong>statistica Chi-quadrato di Pearson</strong> sono:
+                </p>
+                <div class="math-display">
+                    $$E_{ij} = \frac{R_i \cdot C_j}{N}, \qquad \chi^2 = \sum_{i=1}^r \sum_{j=1}^c \frac{(O_{ij} - E_{ij})^2}{E_{ij}} \xrightarrow{d} \chi^2_{df}, \qquad df = (r - 1)(c - 1)$$
+                </div>
+                <p>
+                    Per isolare le singole celle responsabili dello scostamento si calcolano i <strong>residui standardizzati di Pearson</strong> \(r_{ij} = (O_{ij} - E_{ij}) / \sqrt{E_{ij}}\) (valori \(|r_{ij}| &gt; 2\) indicano discrepanze locali forti). Poiché \(\chi^2\) cresce linearmente con \(N\), per misurare l'intensità dell'associazione indipendentemente dalla numerosità campionaria si usa l'<strong>indice \(V\) di Cramér</strong>:
+                </p>
+                <div class="math-display">
+                    $$V = \sqrt{\frac{\chi^2}{N \cdot \min(r - 1,\, c - 1)}} \in [0, 1]$$
+                </div>
+
+                <h3>2. Cosa succede nel codice passo passo</h3>
+                <p>
+                    In <code>homework_5/js/stats.js</code>, la classe <code>IndependenceAnalyzer</code> implementa l'intera pipeline senza alcuna libreria statistica esterna:
+                </p>
+                <ol>
+                    <li><strong>Costruzione programmatica della tabella (<code>analyze(records, alpha)</code>):</strong> scansiona i record grezzi <code>{x, y}</code> (letti da CSV tramite <code>parseCsvRecords</code> o generati da <code>expandCountsToRecords</code> / <code>generateSyntheticRecords</code>), estrae le categorie distinte preservando l'ordine, riempie la matrice \(O_{ij}\), calcola marginali, condizionate, \(E_{ij}\), \(\chi^2\), \(r_{ij}\), \(V\) di Cramér e il controllo della <strong>regola di Cochran</strong> (conteggio celle con \(E_{ij} &lt; 5\), sotto la quale l'approssimazione asintotica \(\chi^2\) perde accuratezza).</li>
+                    <li><strong>Calcolo del \(p\)-value esatto da zero:</strong> il \(p\)-value della coda destra \(P(\chi^2_{df} \ge \chi^2_{\text{obs}})\) coincide con la funzione gamma incompleta superiore regolarizzata \(Q(df/2, \chi^2/2)\). Il codice calcola \(\ln\Gamma(z)\) con l'<strong>approssimazione di Lanczos</strong> (<code>logGamma</code>), poi seleziona automaticamente l'espansione in serie \(1 - P(a, x)\) (<code>gammaPSeries</code>) per \(x &lt; a + 1\) e la <strong>frazione continua di Lentz modificata</strong> \(Q(a, x)\) (<code>gammaQContinuedFraction</code>) per \(x \ge a + 1\) per garantire convergenza rapida e stabilità su tutto il semiasse positivo.</li>
+                    <li><strong>Soglia critica \(\chi^2_{\alpha, df}\):</strong> <code>chiSquareCriticalValue</code> la ricava numericamente per bisezione (60 iterazioni) sulla funzione \(p\)-value per \(\alpha \in \{0.10, 0.05, 0.01\}\).</li>
+                    <li><strong>Visualizzazione e confronto dei tre scenari (<code>app.js</code>):</strong> tabella multi-vista (osservate, attese, \(P(F|X)\), \(P(X|F)\), residui) e 4 grafici Plotly (barre \(O_{ij}\) vs \(E_{ij}\), profili condizionati impilati al 100%, heatmap dei residui e curva \(\chi^2_{df}\) con regione di rifiuto).</li>
+                </ol>
+
+                <div class="callout callout-warn">
+                    <div class="callout-title">Associazione statistica \(\neq\) Causalità</div>
+                    I tre dataset predefiniti illustrano esattamente i casi da portare all'esame:
+                    (1) <em>Attack Vector vs. Severity</em> (\(N=320\), \(\chi^2 \approx 111.63\), \(p \approx 0\)): dipendenza forte, ma confusa da fattori latenti come sistemi non patchati o assenza di MFA;
+                    (2) <em>Browser vs. Coin Outcome</em> (\(N=300\), \(\chi^2 \approx 0.19\), \(p \approx 0.91\)): indipendenza coerente con \(H_0\);
+                    (3) <em>Ice Cream Sales vs. Drowning Risk</em> (\(N=240\), \(\chi^2 \approx 91.29\), \(p \approx 0\), \(V \approx 0.44\)): classico esempio di <strong>associazione spuria da variabile confondente</strong> (il caldo estivo fa aumentare sia i gelati sia i bagni in mare). L'indipendenza/dipendenza è una proprietà <em>simmetrica</em> della legge congiunta \(P(X,F)\); la causalità è <em>direzionale</em> e richiede precedenza temporale, controllo dei confondenti (per evitare fenomeni come il paradosso di Simpson) e idealmente esperimenti randomizzati controllati.
+                </div>
+
+                <div class="oral-box">
+                    <div class="oral-header">Traccia per l'orale &amp; possibili domande</div>
+                    <div class="oral-pitch">
+                        <strong>Come presentarlo in 30 secondi:</strong> «In HW 5 ho generalizzato il Chi-quadrato visto in HW 1b al test di indipendenza su dataset bivariati arbitrari. Il codice costruisce programmaticamente la tabella di contingenza, le distribuzioni marginali, condizionate e attese \(E_{ij} = R_i C_j / N\), calcola \(\chi^2\), residui standardizzati, \(V\) di Cramér e \(p\)-value esatto via funzione gamma incompleta. Infine confronta dataset indipendenti, dipendenti e confusi per distinguere rigorosamente associazione e causalità.»
+                    </div>
+                    <details class="qa-item">
+                        <summary>Perché i gradi di libertà sono \((r - 1)(c - 1)\) e non \(r \cdot c - 1\)?</summary>
+                        <div class="qa-answer">Perché, fissati i marginali di riga \(R_i\) e di colonna \(C_j\) stimati dal campione, i parametri liberi che determinano univocamente l'intera tabella sono solo \((r - 1)(c - 1)\): l'ultima cella di ogni riga e di ogni colonna è vincolata dai totali marginali. Equivalentemente, da \(rc - 1\) celle libere sottraiamo gli \((r - 1) + (c - 1)\) parametri marginali stimati: \((rc - 1) - (r - 1) - (c - 1) = (r - 1)(c - 1)\).</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Perché un \(p\)-value piccolissimo non basta a dire che due variabili sono fortemente associate?</summary>
+                        <div class="qa-answer">Perché \(\chi^2\) scala linearmente con la numerosità \(N\). Con \(N = 100\,000\) anche uno scostamento minuscolo e praticamente irrilevante produce un \(p\)-value microscopico (significatività statistica senza rilevanza pratica). Per questo occorre affiancare al \(p\)-value una misura di effect size normalizzata come la \(V\) di Cramér.</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Quando fallisce il test del Chi-quadrato di Pearson e cosa si usa in alternativa?</summary>
+                        <div class="qa-answer">Quando la distribuzione asintotica \(\chi^2_{df}\) non approssima bene la distribuzione discreta esatta — tipicamente quando molte celle hanno frequenza attesa \(E_{ij} &lt; 5\) (regola di Cochran). In tal caso si ricorre al test esatto di Fisher (soprattutto su tabelle \(2 \times 2\)), al test di permutazione Monte Carlo o all'accorpamento di categorie rare.</div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- HW 6                                                      -->
+            <!-- ========================================================= -->
+            <section class="chapter" id="hw-6">
+                <div class="chapter-head">
+                    <div>
+                        <span class="chapter-num">Homework 6 (consolida HW 4) · Parte III: Misura &amp; Analisi Numerica</span>
+                        <h2>Integrazione di Riemann vs. Lebesgue e Calcolo Numerico della CDF Normale \(\Phi(x)\)</h2>
+                    </div>
+                    <a class="hw-link" href="../homework_6/index.html">Apri homework_6 &rarr;</a>
+                </div>
+
+                <h3>1. Esercizio 1 — Integrazione di Riemann vs. Lebesgue</h3>
+                <p>
+                    I due approcci rispondono alla stessa domanda — calcolare l'area con segno sotto una funzione — con due filosofie geometriche ortogonali (metafora celebre di Henri Lebesgue: il cassiere che somma le monete nell'ordine in cui arrivano vs. il cassiere che le raggruppa prima per taglio):
+                </p>
+                <ul>
+                    <li><strong>Riemann (partizionamento del dominio):</strong> divide \([a, b]\) in \(N\) sottointervalli \([x_i, x_{i+1}]\) di ampiezza \(\Delta x = (b-a)/N\) e approssima \(\int_a^b f(x)\,dx \approx \sum_{i=0}^{N-1} f(x_i^*)\,\Delta x\). Una funzione limitata su \([a, b]\) è Riemann-integrabile se e solo se le somme di Darboux superiore e inferiore convergono allo stesso limite (criterio di Lebesgue: l'insieme dei punti di discontinuità ha misura di Lebesgue nulla).</li>
+                    <li><strong>Lebesgue (partizionamento del codominio):</strong> divide l'intervallo dei valori \([y_{\min}, y_{\max}]\) in \(M\) fasce misurabili \([y_k, y_{k+1})\), determina la controimmagine \(E_k = f^{-1}([y_k, y_{k+1}))\) nel dominio e pesa ciascun livello con la misura di Lebesgue \(\mu(E_k)\):
+                    <div class="math-display">
+                        $$\int_{[a, b]} f\,d\mu \approx \sum_{k=0}^{M-1} y_k^* \,\mu\!\left(f^{-1}\!\bigl([y_k, y_{k+1})\bigr)\right)$$
+                    </div>
+                    </li>
+                </ul>
+
+                <div class="table-wrap">
+                    <table class="academic">
+                        <thead>
+                            <tr>
+                                <th>Funzione (in <code>integration.js</code>)</th>
+                                <th>Integrale esatto</th>
+                                <th>Riemann</th>
+                                <th>Lebesgue</th>
+                                <th>Comportamento rilevante</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>\(\sin(x)\) su \([0,\pi]\), \(x^2\) su \([0,1]\), \(|x-0.5|\), \(\sin(x)/x\)</td>
+                                <td>\(2,\; 1/3,\; 0.25,\; \operatorname{Si}(\pi)\)</td>
+                                <td>Integrabile</td>
+                                <td>Integrabile</td>
+                                <td>Entrambi convergono allo stesso valore; Riemann Midpoint scala come \(O(1/N^2)\) in tempo \(O(N)\).</td>
+                            </tr>
+                            <tr>
+                                <td>Gradini \(\{1,3\}\) e \(\{1,0\}\) su \([0,1]\)</td>
+                                <td>\(2.0\) e \(0.5\)</td>
+                                <td>Integrabile</td>
+                                <td>Integrabile</td>
+                                <td>Discontinuità di salto in \(x=0.5\); Lebesgue concentra tutta la misura in soli due livelli.</td>
+                            </tr>
+                            <tr>
+                                <td>\(1/\sqrt{x}\) su \((0, 1]\)</td>
+                                <td>\(2.0\)</td>
+                                <td>Solo improprio</td>
+                                <td>Integrabile</td>
+                                <td>Non limitata in \(0^+\): somma sinistra di Riemann \(= \infty\); Lebesgue misura i level-set \(\mu = y_k^{-2} - y_{k+1}^{-2}\) e converge a \(2\).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Dirichlet</strong> \(\mathbf{1}_{\mathbb{Q}}(x)\) su \([0, 1]\)</td>
+                                <td>\(0\) (Lebesgue)</td>
+                                <td><strong>Non integrabile</strong></td>
+                                <td>Integrabile (\(=0\))</td>
+                                <td>Ovunque discontinua: Darboux sup \(= 1 \neq\) inf \(= 0\). Poiché \(\mathbb{Q} \cap [0,1]\) è numerabile, \(\mu(\mathbb{Q})=0\).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Thomae</strong> (\(1/q\) su \(p/q\), \(0\) fuori)</td>
+                                <td>\(0\)</td>
+                                <td>Integrabile (\(=0\))</td>
+                                <td>Integrabile (\(=0\))</td>
+                                <td>Discontinua su \(\mathbb{Q}\), continua su \(\mathbb{R}\setminus\mathbb{Q}\): per ogni \(\varepsilon &gt; 0\) solo finiti razionali superano \(\varepsilon\).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4>Implementazione in <code>homework_6/js/integration.js</code></h4>
+                <p>
+                    <code>computeRiemann(fnObj, N)</code> calcola simultaneamente somme <em>Left</em>, <em>Right</em> e <em>Midpoint</em> in \(O(N)\), gestendo esplicitamente i valori <code>Infinity</code> (es. \(1/\sqrt{0}\)). <code>computeLebesgue(fnObj, M, domainSamples)</code> discretizza il codominio in \(M\) fasce e stima \(\mu(E_k)\) campionando il dominio con \(K\) punti traslati di un <strong>offset irrazionale aureo</strong> \(\phi = (\sqrt{5}-1)/2\) per evitare artefatti da griglia razionale sulle funzioni di Dirichlet e Thomae; per funzioni non limitate aggiunge la coda oltre \(y_{\max}\). Il grafico di costo computazionale evidenzia un aspetto pratico fondamentale: sebbene la teoria di Lebesgue sia più generale, numericamente richiede \(O(K + M)\) valutazioni per stimare le misure delle controimmagini, risultando più lenta della quadratura di Riemann \(O(N)\) sulle funzioni lisce.
+                </p>
+
+                <h3>2. Esercizio 2 — Calcolo Numerico della CDF Normale Standard \(\Phi(x)\)</h3>
+                <p>
+                    La funzione di ripartizione della normale standard è definita dall'integrale:
+                </p>
+                <div class="math-display">
+                    $$\Phi(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{x} e^{-t^2/2}\,dt = \frac{1}{2} + \frac{1}{\sqrt{2\pi}} \int_{0}^{x} e^{-t^2/2}\,dt$$
+                </div>
+
+                <div class="callout callout-theory">
+                    <div class="callout-title">Perché \(\Phi(x)\) non ha primitiva elementare: Teorema di Liouville (1835)</div>
+                    In algebra differenziale (Joseph Liouville, 1835; poi algoritmizzato da Risch), un integrale della forma \(\int g(t)e^{h(t)}\,dt\) con \(g, h\) funzioni razionali ammette primitiva elementare se e solo se esiste una funzione razionale \(R(t)\) tale che:
+                    <div class="math-display">
+                        $$R'(t) + R(t)\,h'(t) = g(t)$$
+                    </div>
+                    Per l'integrale gaussiano \(g(t) = 1\) e \(h(t) = -t^2/2\), l'equazione diventa \(R'(t) - t\,R(t) = 1\). Ma nessun \(R(t)\) razionale può soddisfarla:
+                    (a) se \(R\) avesse un polo di ordine \(m \ge 1\), \(R'\) avrebbe un polo di ordine \(m + 1\) che non può essere compensato da \(-tR\) (ordine al più \(m\)), quindi \(R\) dovrebbe essere un polinomio;
+                    (b) se \(R\) fosse un polinomio di grado \(d \ge 0\), il termine \(-tR(t)\) avrebbe grado \(d + 1 \ge 1\) mentre \(R'(t)\) ha grado \(d - 1\), per cui \(R'(t) - tR(t)\) avrebbe grado \(d + 1 \ge 1\) e non potrebbe mai eguagliare la costante \(1\) (grado \(0\)). Dunque \(e^{-t^2/2}\) non possiede primitiva elementare.
+                </div>
+
+                <p>
+                    <strong>Ruolo della funzione degli errori \(\operatorname{erf}(z)\):</strong> introducendo la funzione speciale non elementare \(\operatorname{erf}(z) = \frac{2}{\sqrt{\pi}} \int_0^z e^{-u^2}\,du\) e ponendo \(u = t/\sqrt{2}\), si ottiene una rappresentazione analitica esatta:
+                </p>
+                <div class="math-display">
+                    $$\Phi(x) = \frac{1}{2}\left[1 + \operatorname{erf}\!\left(\frac{x}{\sqrt{2}}\right)\right] = \frac{1}{2}\operatorname{erfc}\!\left(-\frac{x}{\sqrt{2}}\right)$$
+                </div>
+                <p>
+                    Tuttavia definire \(\operatorname{erf}\) <em>non risolve il calcolo numerico</em>: assegna solo un nome canonico all'integrale, che su macchina va comunque approssimato con metodi numerici (riferimento: note Hogg-McKean-Craig §3.4).
+                </p>
+
+                <h4>I 5 metodi implementati in <code>homework_6/js/normal_cdf.js</code> e loro confronto</h4>
+                <div class="table-wrap">
+                    <table class="academic">
+                        <thead>
+                            <tr>
+                                <th>Metodo (Funzione JS)</th>
+                                <th>Formula / Principio</th>
+                                <th>Errore vs NIST/SciPy</th>
+                                <th>Complessità &amp; Limiti</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Trapezi compositi</strong><br><code>cdfTrapezoidal(x, N)</code></td>
+                                <td>Quadratura su \([0, |x|]\) con passo \(h=|x|/N\)</td>
+                                <td>\(O(1/N^2)\) (\(\sim 10^{-6}\) a \(N=100\))</td>
+                                <td>\(O(N)\); convergenza lenta.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Simpson composito</strong><br><code>cdfSimpson(x, N)</code></td>
+                                <td>Parabole sui nodi pari/dispari (pesi \(1,4,2,\dots,1\))</td>
+                                <td>\(O(1/N^4)\) (\(\sim 10^{-11}\) a \(N=100\))</td>
+                                <td>\(O(N)\); ottimo grazie a \(\phi \in C^\infty\), ma costo cresce con \(N\).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Serie di Maclaurin</strong><br><code>cdfPowerSeries(x, K)</code></td>
+                                <td>\(\frac{1}{2} + \frac{1}{\sqrt{2\pi}}\sum_{k=0}^{K-1} \frac{(-1)^k x^{2k+1}}{2^k k!(2k+1)}\)</td>
+                                <td>\(\sim 10^{-16}\) per \(|x|\le 3\), ma <strong>crolla</strong> per \(|x| &gt; 4.5\)</td>
+                                <td><strong>Cancellazione catastrofica</strong> sulle code: i termini alternati esplodono prima di decadere.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Abramowitz &amp; Stegun</strong><br><code>cdfAbramowitzStegun(x)</code></td>
+                                <td>Approssimazione razionale 7.1.26 in \(t = (1+pz)^{-1}\)</td>
+                                <td>\(\le 1.5 \times 10^{-7}\) ovunque</td>
+                                <td>\(O(1)\), velocissima, ma limitata a 7 cifre decimali.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ibrido <code>erf</code> / CF</strong><br><code>cdfErfCody(x)</code></td>
+                                <td>Serie di Maclaurin per \(|z| \le 2\); frazione continua di Jacobi per \(\operatorname{erfc}(z)\) per \(|z| &gt; 2\)</td>
+                                <td><strong>\(\le 2.2 \times 10^{-16}\)</strong> (piena precisione IEEE 754)</td>
+                                <td>\(O(1)\) su tutto \(\mathbb{R}\); per \(x &lt; -2\sqrt{2}\) calcola direttamente \(\frac{1}{2}\operatorname{erfc}(-x/\sqrt{2})\) evitando cancellazione vicino a \(0\).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="oral-box">
+                    <div class="oral-header">Traccia per l'orale &amp; possibili domande</div>
+                    <div class="oral-pitch">
+                        <strong>Come presentarlo in 30 secondi:</strong> «HW 6 unisce fondamenti di teoria della misura e calcolo numerico. Nell'Esercizio 1 confronto Riemann (dominio) e Lebesgue (codominio) su 9 funzioni fino ai casi non limitati e patologici come Dirichlet e Thomae, mostrando che coincidono sulle funzioni Riemann-integrabili ma divergono nei casi patologici e nel costo computazionale. Nell'Esercizio 2 dimostro via Teorema di Liouville perché \(\Phi(x)\) non è elementare e confronto 5 metodi numerici contro 14 valori NIST/SciPy: la combinazione serie di Maclaurin vicino a zero + frazione continua di Jacobi sulle code raggiunge precisione di macchina (\(\sim 10^{-16}\)) in tempo \(O(1)\).»
+                    </div>
+                    <details class="qa-item">
+                        <summary>Se una funzione è Riemann-integrabile su \([a,b]\), i due integrali possono dare risultati diversi?</summary>
+                        <div class="qa-answer">No: è un teorema fondamentale dell'analisi che ogni funzione Riemann-integrabile su un compatto \([a, b]\) è anche Lebesgue-integrabile e i due integrali coincidono esattamente. La teoria di Lebesgue è una vera estensione di quella di Riemann (cattura anche funzioni come Dirichlet o limiti puntuali dominati).</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Perché la funzione di Thomae è Riemann-integrabile pur avendo infiniti punti di discontinuità densi in \([0,1]\)?</summary>
+                        <div class="qa-answer">Per il criterio di Vitali-Lebesgue, una funzione limitata è Riemann-integrabile se e solo se l'insieme dei suoi punti di discontinuità ha misura di Lebesgue nulla. Thomae è discontinua esattamente su \(\mathbb{Q} \cap [0,1]\) (che è numerabile, quindi ha misura 0) ed è continua in ogni irrazionale. Dirichlet invece è discontinua ovunque (insieme di misura 1), quindi non è Riemann-integrabile.</div>
+                    </details>
+                    <details class="qa-item">
+                        <summary>Perché per \(x = -5\) non conviene calcolare \(\Phi(x)\) come \(0.5 \cdot (1 + \operatorname{erf}(x/\sqrt{2}))\)?</summary>
+                        <div class="qa-answer">Perché per \(x\) molto negativo \(\operatorname{erf}(x/\sqrt{2})\) è vicinissimo a \(-1\) (es. \(-0.9999994\dots\)). Sommare \(1 + (-0.9999994\dots)\) provoca perdita di cifre significative per cancellazione sottrattiva. Calcolare direttamente \(0.5 \cdot \operatorname{erfc}(-x/\sqrt{2})\) tramite la frazione continua preserva tutte le cifre relative anche nelle code estreme.</div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- APPENDICE: MAPPA SINOTTICA                                -->
+            <!-- ========================================================= -->
+            <section class="chapter" id="sintesi-trasversale">
+                <div class="chapter-head">
+                    <div>
+                        <span class="chapter-num">Appendice · Ripasso Rapido Pre-Esame</span>
+                        <h2>Mappa Sinottica degli Homework e Trappole da Evitare all'Orale</h2>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="academic">
+                        <thead>
+                            <tr>
+                                <th>HW</th>
+                                <th>Nucleo Teorico</th>
+                                <th>Moduli JS Chiave</th>
+                                <th>Risultato / Messaggio Principale</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>0a</strong></td>
+                                <td>Gruppo abeliano \(E(\mathbb{F}_p)\), Vieta, Euclide esteso</td>
+                                <td><code>homework_0a/js/app.js</code> (D3)</td>
+                                <td>Legge <em>chord-and-tangent</em>: liscia su \(\mathbb{R}\), pseudo-casuale nel piano toroidale \(\mathbb{F}_p\).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>0b</strong></td>
+                                <td>Entropia, KDF, HD trees, Merkle-Damgård vs Sponge</td>
+                                <td><code>homework_0b_paper.pdf</code></td>
+                                <td>Pipeline multi-primitiva (BIP-39/32/44, secp256k1, Keccak-256, EIP-55) per esigenze ortogonali.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>1a</strong></td>
+                                <td>secp256k1, Double-and-Add, Koblitz, EC-ElGamal</td>
+                                <td><code>homework_1a/js/ecc.js</code> (<code>BigInt</code>)</td>
+                                <td>Cifratura probabilistica IND-CPA in \(O(\log k)\), resa debole solo da \(d \in [1, 50\,000]\).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>1b</strong></td>
+                                <td>Test \(\chi^2\) goodness-of-fit, IC, LLN, ECDLP, Landauer</td>
+                                <td><code>caesar.js</code>, <code>ecc.js</code>, <code>paper_hw_1b.pdf</code></td>
+                                <td>\(\chi^2\) rompe Cesare al 100% per \(N &gt; 150\); Toy ECC resiste alla statistica ma cede al brute-force.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2</strong></td>
+                                <td>Bernoulli, Rademacher, Random Walk, LLN, CLT</td>
+                                <td><code>homework_2/js/simulation.js</code></td>
+                                <td>\(S_n\) si allarga come \(\sqrt{n}\); \(S_n/n \to \mu\); \(Z_n \xrightarrow{d} \mathcal{N}(0,1)\).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3</strong></td>
+                                <td>Welford/Knuth 3 righe, Bessel \(n-1\), Unbiasedness</td>
+                                <td><code>welford.js</code>, <code>simulation.js</code></td>
+                                <td>Streaming \(O(1)\) senza cancellazione catastrofica; \(\mathbb{E}[\bar{X}]=\mu\), \(\mathbb{E}[S^2]=\sigma^2\).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>5</strong></td>
+                                <td>Contingenza \(r \times c\), \(\chi^2\), Gamma incompleta, \(V\) Cramér</td>
+                                <td><code>homework_5/js/stats.js</code></td>
+                                <td>Indipendenza \(P(X,F)=P(X)P(F)\); significatività vs effect size; associazione \(\neq\) causalità.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>6</strong></td>
+                                <td>Riemann vs Lebesgue, Liouville, \(\operatorname{erf}/\operatorname{erfc}\), CF</td>
+                                <td><code>integration.js</code>, <code>normal_cdf.js</code></td>
+                                <td>Lebesgue estende Riemann ai casi patologici; metodo ibrido serie + CF calcola \(\Phi(x)\) a \(10^{-16}\).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Errori tipici da evitare durante l'esposizione</h3>
+                <ul>
+                    <li><strong>Dire che PBKDF2 "aumenta l'entropia":</strong> sbagliato — rallenta il brute-force (<em>key stretching</em>), ma non crea nuova entropia di Shannon (HW 0b).</li>
+                    <li><strong>Confondere "non rifiutare \(H_0\)" con "dimostrare \(H_0\)":</strong> un \(p\)-value alto indica assenza di evidenza contro l'indipendenza alla numerosità attuale, non una prova assoluta di indipendenza (HW 5).</li>
+                    <li><strong>Affermare che \(\operatorname{erf}(z)\) "risolve analiticamente" il calcolo di \(\Phi(x)\):</strong> fornisce una rappresentazione esatta in termini di funzione speciale, ma la sua valutazione numerica richiede comunque quadrature, serie o frazioni continue (HW 6).</li>
+                    <li><strong>Dire che la serie di Maclaurin di \(\Phi(x)\) "non converge" per \(x = 6\):</strong> matematicamente la serie di potenze di \(e^{-t^2/2}\) ha raggio di convergenza infinito (\(\forall x \in \mathbb{R}\))! Fallisce <em>numericamente</em> in virgola mobile a causa della cancellazione catastrofica tra termini di segno alterno di modulo enorme (HW 6).</li>
+                </ul>
+            </section>
+
+            <footer class="doc-footer">
+                <span>Dispensa d'Esame — Statistica &amp; Crittografia (HW 0a, 0b, 1a, 1b, 2, 3, 5, 6)</span>
+                <span><a href="doc-EN.html" style="color: var(--navy);">Leggi in English &rarr;</a></span>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Render LaTeX formulas via KaTeX auto-render
+            if (typeof window.renderMathInElement === 'function') {
+                window.renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '\\(', right: '\\)', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+
+            // 2. Scrollspy for Table of Contents
+            const tocLinks = Array.from(document.querySelectorAll('.toc-list a'));
+            const sections = tocLinks
+                .map((a) => document.querySelector(a.getAttribute('href')))
+                .filter(Boolean);
+
+            const setActiveLink = (id) => {
+                tocLinks.forEach((a) => {
+                    a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
+                });
+            };
+
+            if ('IntersectionObserver' in window && sections.length > 0) {
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        const visible = entries
+                            .filter((e) => e.isIntersecting)
+                            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                        if (visible.length > 0) {
+                            setActiveLink(visible[0].target.id);
+                        }
+                    },
+                    { rootMargin: '-12% 0px -70% 0px', threshold: 0.01 }
+                );
+                sections.forEach((sec) => observer.observe(sec));
+                setActiveLink(sections[0].id);
+            }
+
+            // 3. Expand / Collapse all Q&A panels
+            const btnToggleQa = document.getElementById('btn-toggle-qa');
+            const qaItems = Array.from(document.querySelectorAll('details.qa-item'));
+            let allExpanded = false;
+            if (btnToggleQa) {
+                btnToggleQa.addEventListener('click', () => {
+                    allExpanded = !allExpanded;
+                    qaItems.forEach((d) => { d.open = allExpanded; });
+                    btnToggleQa.textContent = allExpanded ? 'Comprimi Q&A' : 'Espandi Q&A';
+                });
+            }
+
+            // 4. Print button (expands Q&A temporarily for clean PDF export if desired)
+            const btnPrint = document.getElementById('btn-print');
+            if (btnPrint) {
+                btnPrint.addEventListener('click', () => window.print());
+            }
+
+            // 5. Mobile sidebar toggle
+            const btnMobileToc = document.getElementById('btn-mobile-toc');
+            const sidebar = document.getElementById('toc-sidebar');
+            if (btnMobileToc && sidebar) {
+                btnMobileToc.addEventListener('click', () => sidebar.classList.toggle('open'));
+                tocLinks.forEach((a) => {
+                    a.addEventListener('click', () => sidebar.classList.remove('open'));
+                });
+            }
+        });
+    </script>
+</body>
+</html>

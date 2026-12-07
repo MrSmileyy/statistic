@@ -563,6 +563,10 @@ input[type="number"].custom-input {
     color: #333333;
 }
 
+.conclusion-block a {
+    color: var(--secondary-color);
+}
+
 .highlight-val {
     font-family: var(--font-mono);
     font-weight: 700;
@@ -654,4 +658,3 @@ input[type="number"].custom-input {
         grid-template-columns: 1fr;
     }
 }
-

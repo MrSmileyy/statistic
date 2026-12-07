@@ -2,11 +2,11 @@
  * Numerical computation of the Standard Normal Cumulative Distribution Function (CDF):
  * Phi(x) = (1 / sqrt(2*pi)) * integral_{-inf}^{x} exp(-t^2 / 2) dt.
  *
- * Implements and benchmarks four numerical methods:
+ * Implements and benchmarks numerical methods:
  *  1. Composite Trapezoidal Rule
  *  2. Composite Simpson's Rule
  *  3. Maclaurin Power Series Expansion
- *  4. Rational Chebyshev Approximation of erf/erfc (Cody, 1969) & Abramowitz-Stegun 7.1.26
+ *  4. Abramowitz-Stegun (7.1.26) & Machine-Precision Hybrid erf / Continued Fraction
  */
 
 const INV_SQRT_2PI = 1 / Math.sqrt(2 * Math.PI);
@@ -82,7 +82,6 @@ class NormalCdfEngine {
     /**
      * Method 3: Maclaurin Power Series Expansion of erf(x / sqrt(2)).
      * Phi(x) = 0.5 + (1 / sqrt(2*pi)) * sum_{k=0}^{K-1} [(-1)^k * x^(2k+1)] / [2^k * k! * (2k+1)].
-     * Rapidly converges for |x| <= 3, but suffers catastrophic cancellation for large |x|.
      */
     static cdfPowerSeries(x, maxTerms = 50) {
         if (x === 0) return 0.5;
@@ -100,8 +99,7 @@ class NormalCdfEngine {
             }
         }
 
-        const val = 0.5 + INV_SQRT_2PI * sum;
-        return val;
+        return 0.5 + INV_SQRT_2PI * sum;
     }
 
     /**
@@ -152,7 +150,7 @@ class NormalCdfEngine {
     /**
      * Method 4b: High-precision hybrid erf / erfc evaluation.
      * Uses Maclaurin series for |z| <= 2 and Jacobi continued fraction for |z| > 2,
-     * achieving full IEEE 754 double precision (~1e-16) across the entire real line.
+     * achieving IEEE 754 double precision (~1e-16) across the entire real line.
      */
     static erfHybrid(x) {
         const sign = x < 0 ? -1 : 1;
@@ -176,7 +174,6 @@ class NormalCdfEngine {
             return sign * twoOverSqrtPi * sum;
         }
 
-        // Continued fraction for erfc(z): erfc(z) = exp(-z^2) / (sqrt(pi) * cf)
         let cf = z;
         for (let k = 45; k >= 1; k -= 1) {
             cf = z + (k * 0.5) / cf;
@@ -188,8 +185,7 @@ class NormalCdfEngine {
     /**
      * Standard Normal CDF using machine-precision hybrid erf/erfc:
      * Phi(x) = 0.5 * (1 + erf(x / sqrt(2))).
-     * For deep left tails (x < -2*sqrt(2)), evaluates 0.5 * erfc(-x / sqrt(2)) directly
-     * to avoid subtractive cancellation near 0.
+     * For deep left tails (x < -2*sqrt(2)), evaluates 0.5 * erfc(-x / sqrt(2)) directly.
      */
     static cdfErfCody(x) {
         if (x < -2.0 * SQRT_2) {
@@ -249,4 +245,9 @@ class NormalCdfEngine {
     }
 }
 
-window.NormalCdfEngine = NormalCdfEngine;
+if (typeof window !== 'undefined') {
+    window.NormalCdfEngine = NormalCdfEngine;
+}
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = NormalCdfEngine;
+}
