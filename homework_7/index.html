@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework 7: Modes of Convergence &amp; The Role of &radic;n</title>
+    <meta name="description"
+        content="Interactive comparison of convergence in probability, almost sure convergence, L2 mean-square convergence, convergence in distribution, LLN, CLT, and why sqrt(n) appears.">
+    <link rel="stylesheet" href="style/style.css">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <a href="../index.html" class="back-link" title="Back to main index">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Index</span>
+                </a>
+                <h1>Homework 7: Modes of Convergence in Probability Theory</h1>
+                <p class="subtitle">Convergence in Probability, Almost Sure, L&sup2; Mean-Square, in Distribution &mdash; Roles in LLN, CLT &amp; Why &radic;n Appears</p>
+            </div>
+            <div>
+                <button id="btn-help" class="btn btn-secondary" type="button">? Theoretical Guide</button>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="nav-tabs" aria-label="Homework sections">
+            <button class="tab-btn active" data-tab="pane-modes" type="button">
+                1. Modes of Convergence &amp; Counterexamples
+            </button>
+            <button class="tab-btn" data-tab="pane-sqrtn" type="button">
+                2. Why &radic;n Appears: Variance Additivity &amp; Independence
+            </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: MODES OF CONVERGENCE                               -->
+        <!-- ========================================================= -->
+        <section id="pane-modes" class="tab-pane active">
+            <div class="layout">
+                <aside class="sidebar">
+                    <div class="card">
+                        <h3>Sequence &amp; Simulation Controls</h3>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="select-seq">Stochastic Sequence {X<sub>n</sub>}:</label>
+                            </div>
+                            <select id="select-seq" class="select-input">
+                                <option value="uniform_mean" selected>Sample Mean Uniform(0,1) &rarr; 0.5 (All 4 Modes)</option>
+                                <option value="typewriter">Typewriter Sequence (L&sup2; &amp; P, NOT a.s.)</option>
+                                <option value="rare_spike">Rare Growing Spike (a.s. &amp; P, NOT L&sup2;)</option>
+                                <option value="alternating_normal">Alternating (-1)<sup>n</sup>Z vs Z (Dist ONLY)</option>
+                                <option value="cauchy_mean">Cauchy(0,1) Sample Mean (Fails LLN)</option>
+                            </select>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-max-n">Max Sequence Index (n):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-max-n" min="20" max="500" step="10" value="160">
+                                <input type="number" id="input-max-n" min="20" max="600" step="10" value="160">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-traj">Monte Carlo Trajectories (M):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-traj" min="50" max="1000" step="50" value="300">
+                                <input type="number" id="input-traj" min="50" max="1000" step="50" value="300">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-eps">Tolerance Band (&epsilon;):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-eps" min="0.02" max="0.50" step="0.01" value="0.15">
+                                <input type="number" id="input-eps" min="0.02" max="0.80" step="0.01" value="0.15">
+                            </div>
+                        </div>
+
+                        <button id="btn-run-modes" class="btn btn-primary btn-full" type="button">
+                            Simulate Sequence
+                        </button>
+
+                        <div class="preset-group">
+                            <button class="btn-chip" data-seq-preset="uniform_mean" type="button">LLN Uniform</button>
+                            <button class="btn-chip" data-seq-preset="typewriter" type="button">Typewriter</button>
+                            <button class="btn-chip" data-seq-preset="rare_spike" type="button">Rare Spike</button>
+                            <button class="btn-chip" data-seq-preset="alternating_normal" type="button">Dist Only</button>
+                            <button class="btn-chip" data-seq-preset="cauchy_mean" type="button">Cauchy</button>
+                        </div>
+                    </div>
+
+                    <div class="card card-accent">
+                        <h3>Theoretical Properties</h3>
+                        <p class="small-text mono" id="seq-formula">-</p>
+                        <p class="small-text" id="seq-notes">-</p>
+                        <table class="stats-table">
+                            <tbody>
+                                <tr>
+                                    <td>Mean-Square (L&sup2;):</td>
+                                    <td><span id="seq-badge-l2" class="badge-yes">YES</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Almost Sure (a.s.):</td>
+                                    <td><span id="seq-badge-as" class="badge-yes">YES</span></td>
+                                </tr>
+                                <tr>
+                                    <td>In Probability (P):</td>
+                                    <td><span id="seq-badge-prob" class="badge-yes">YES</span></td>
+                                </tr>
+                                <tr>
+                                    <td>In Distribution (d):</td>
+                                    <td><span id="seq-badge-dist" class="badge-yes">YES</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </aside>
+
+                <main class="content">
+                    <div class="metrics-bar">
+                        <div class="metric-card">
+                            <span class="metric-label">Tail Prob P(|X<sub>n</sub> - X| &gt; &epsilon;)</span>
+                            <span class="metric-value" id="m1-prob">-</span>
+                            <span class="metric-sub" id="m1-prob-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Empirical L&sup2; MSE</span>
+                            <span class="metric-value" id="m1-mse">-</span>
+                            <span class="metric-sub" id="m1-mse-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Tail Path Violation (a.s.)</span>
+                            <span class="metric-value" id="m1-as">-</span>
+                            <span class="metric-sub" id="m1-as-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">CDF Gap (KS Distance)</span>
+                            <span class="metric-value" id="m1-ks">-</span>
+                            <span class="metric-sub" id="m1-ks-sub">-</span>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Sample Trajectories X<sub>n</sub>(&omega;)</h4>
+                                <span class="chart-tag">Pathwise Behavior (a.s.)</span>
+                            </div>
+                            <div id="chart-modes-paths" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Convergence in Probability</h4>
+                                <span class="chart-tag">P(|X<sub>n</sub> - X| &gt; &epsilon;) &rarr; 0</span>
+                            </div>
+                            <div id="chart-modes-prob" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Mean-Square Convergence (L&sup2;)</h4>
+                                <span class="chart-tag">E[(X<sub>n</sub> - X)&sup2;] &rarr; 0</span>
+                            </div>
+                            <div id="chart-modes-mse" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Convergence in Distribution</h4>
+                                <span class="chart-tag">F<sub>n</sub>(x) &rarr; F(x)</span>
+                            </div>
+                            <div id="chart-modes-cdf" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <div class="conclusion-card">
+                        <h3>Theoretical Synthesis: Hierarchy, LLN &amp; CLT</h3>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>1. Simulation Observation</span>
+                                <span class="badge" id="badge-modes">-</span>
+                            </h4>
+                            <p id="modes-analysis-text">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>2. Strict Implication Hierarchy Between the Four Modes</span>
+                                <span class="badge">L&sup2; &rArr; P &rArr; d &nbsp;|&nbsp; a.s. &rArr; P &rArr; d</span>
+                            </h4>
+                            <div class="proof-box">
+                                <b>1. Mean-Square (L&sup2;):</b> <i>E[(X<sub>n</sub> - X)&sup2;] &rarr; 0</i>. By Chebyshev/Markov, <i>P(|X<sub>n</sub> - X| &gt; &epsilon;) &le; E[(X<sub>n</sub> - X)&sup2;]/&epsilon;&sup2;</i>, so <b>L&sup2; &rArr; P</b>.<br>
+                                <b>2. Almost Sure (a.s.):</b> <i>P(lim<sub>n&rarr;&infin;</sub> X<sub>n</sub> = X) = 1</i>. Equivalently, <i>P(sup<sub>k&ge;n</sub> |X<sub>k</sub> - X| &gt; &epsilon;) &rarr; 0</i>. Since <i>{|X<sub>n</sub> - X| &gt; &epsilon;} &sube; {sup<sub>k&ge;n</sub> |X<sub>k</sub> - X| &gt; &epsilon;}</i>, <b>a.s. &rArr; P</b>.<br>
+                                <b>3. Neither L&sup2; nor a.s. implies the other:</b> The <i>Typewriter</i> sequence converges in L&sup2; (and P) but not a.s.; the <i>Rare Spike</i> sequence converges a.s. (by Borel&ndash;Cantelli) but not in L&sup2;.<br>
+                                <b>4. In Probability (P) &rArr; In Distribution (d):</b> If <i>X<sub>n</sub> &rarr;<sup>P</sup> X</i>, then <i>F<sub>n</sub>(x) &rarr; F(x)</i> at all continuity points of <i>F</i>. The converse holds <i>only</i> when the limit <i>X = c</i> is a constant (Slutsky/degenerate case).
+                            </div>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>3. Role in LLN, CLT &amp; Inferential Statistics</span>
+                                <span class="badge">WLLN, SLLN, CLT, Slutsky</span>
+                            </h4>
+                            <p>
+                                <b>Weak Law of Large Numbers (WLLN):</b> States <i>X&#772;<sub>n</sub> &rarr;<sup>P</sup> &mu;</i> (requires finite mean, or finite variance via Chebyshev/L&sup2;-LLN). Guarantees estimator <i>consistency</i>.<br>
+                                <b>Strong Law of Large Numbers (SLLN):</b> States <i>X&#772;<sub>n</sub> &rarr;<sup>a.s.</sup> &mu;</i> whenever <i>E[|X<sub>1</sub>|] &lt; &infin;</i>. Guarantees that almost every individual infinite realization stabilizes at &mu;.<br>
+                                <b>Central Limit Theorem (CLT):</b> States <i>&radic;n (X&#772;<sub>n</sub> - &mu;) / &sigma; &rarr;<sup>d</sup> N(0, 1)</i>. Crucially, the CLT is convergence <i>in distribution</i>&mdash;the standardized variable never converges in probability or a.s. to a single random variable, yet its CDF converges to &Phi;(z), enabling asymptotic confidence intervals and hypothesis tests (paired with Continuous Mapping &amp; Slutsky's Theorem when replacing &sigma; by <i>s<sub>n</sub></i>).
+                            </p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: WHY SQRT(N) APPEARS                                -->
+        <!-- ========================================================= -->
+        <section id="pane-sqrtn" class="tab-pane">
+            <div class="layout">
+                <aside class="sidebar">
+                    <div class="card">
+                        <h3>Scaling &amp; Dependence Parameters</h3>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="select-dist">Standardized Distribution (&mu;=0, &sigma;=1):</label>
+                            </div>
+                            <select id="select-dist" class="select-input">
+                                <option value="rademacher" selected>Rademacher {&minus;1, +1}</option>
+                                <option value="normal">Standard Normal N(0, 1)</option>
+                                <option value="uniform_std">Standardized Uniform [-&radic;3, +&radic;3]</option>
+                                <option value="exp_std">Shifted Exponential Exp(1) - 1 (Skewed)</option>
+                            </select>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-scale-n">Max Sample Size (n):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-scale-n" min="40" max="1000" step="20" value="400">
+                                <input type="number" id="input-scale-n" min="20" max="1000" step="20" value="400">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-scale-trials">Monte Carlo Trials (M):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-scale-trials" min="200" max="3000" step="100" value="1200">
+                                <input type="number" id="input-scale-trials" min="100" max="3000" step="100" value="1200">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-alpha">Normalization Exponent (&alpha; in S<sub>n</sub> / n<sup>&alpha;</sup>):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-alpha" min="0.10" max="1.00" step="0.05" value="0.50">
+                                <input type="number" id="input-alpha" min="0.10" max="1.00" step="0.05" value="0.50">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-rho">Pairwise Correlation (&rho; &isin; [0, 0.8]):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-rho" min="0.00" max="0.80" step="0.05" value="0.00">
+                                <input type="number" id="input-rho" min="0.00" max="0.80" step="0.05" value="0.00">
+                            </div>
+                        </div>
+
+                        <button id="btn-run-scale" class="btn btn-primary btn-full" type="button">
+                            Run Scaling Experiment
+                        </button>
+
+                        <div class="preset-group">
+                            <button class="btn-chip" data-scale-preset="clt" type="button">&alpha;=0.5 Indep (CLT)</button>
+                            <button class="btn-chip" data-scale-preset="lln" type="button">&alpha;=1.0 (LLN)</button>
+                            <button class="btn-chip" data-scale-preset="div" type="button">&alpha;=0.25 (Diverge)</button>
+                            <button class="btn-chip" data-scale-preset="corr" type="button">&rho;=0.25 (Dependent)</button>
+                        </div>
+                    </div>
+
+                    <div class="card card-secondary">
+                        <h3>Variance Decomposition at n</h3>
+                        <p class="small-text">Bienaym&eacute;'s identity: <i>Var(S<sub>n</sub>) = &sum; Var(X<sub>i</sub>) + &sum;<sub>i&ne;j</sub> Cov(X<sub>i</sub>, X<sub>j</sub>)</i></p>
+                        <table class="stats-table">
+                            <tbody>
+                                <tr>
+                                    <td>Total Theoretical Var(S<sub>n</sub>):</td>
+                                    <td id="scale-summary-var" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Covariance Sum n(n-1)&rho;:</td>
+                                    <td id="scale-summary-cov" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Share from Covariance:</td>
+                                    <td id="scale-summary-ratio" class="mono">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </aside>
+
+                <main class="content">
+                    <div class="metrics-bar">
+                        <div class="metric-card">
+                            <span class="metric-label">SD(S<sub>n</sub> / n<sup>&alpha;</sup>)</span>
+                            <span class="metric-value" id="m2-sd-alpha">-</span>
+                            <span class="metric-sub" id="m2-sd-alpha-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">SD(S<sub>n</sub> / &radic;n)</span>
+                            <span class="metric-value" id="m2-sd-sqrt">-</span>
+                            <span class="metric-sub" id="m2-sd-sqrt-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Independent SE(X&#772;<sub>n</sub>)</span>
+                            <span class="metric-value" id="m2-se-indep">-</span>
+                            <span class="metric-sub">&sigma; / &radic;n (converges to 0)</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Correlated SE(X&#772;<sub>n</sub>)</span>
+                            <span class="metric-value" id="m2-se-corr">-</span>
+                            <span class="metric-sub" id="m2-se-corr-sub">-</span>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Dispersion Under S<sub>n</sub> / n<sup>&alpha;</sup> (Log-Log)</h4>
+                                <span class="chart-tag">&alpha; = 0.5 is the unique stationary balance</span>
+                            </div>
+                            <div id="chart-scale-sd" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Standardized S<sub>n</sub> / (&sigma;&radic;n) vs. N(0, 1)</h4>
+                                <span class="chart-tag">CLT Limit Distribution</span>
+                            </div>
+                            <div id="chart-scale-hist" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Additivity of Variance: Var(S<sub>n</sub>)</h4>
+                                <span class="chart-tag">O(n) independent vs. O(n&sup2;) correlated</span>
+                            </div>
+                            <div id="chart-scale-var" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Standard Error Decay of Sample Mean</h4>
+                                <span class="chart-tag">SE = &sigma;/&radic;n vs. &radic;&rho; floor</span>
+                            </div>
+                            <div id="chart-scale-se" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <div class="conclusion-card">
+                        <h3>Why &radic;n Appears Everywhere in Probability &amp; Inference</h3>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>1. Experiment Interpretation</span>
+                                <span class="badge" id="badge-sqrtn">-</span>
+                            </h4>
+                            <p id="sqrtn-analysis-text">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>2. Mathematical Origin: Variance Additivity &amp; Role of Independence</span>
+                                <span class="badge">Var(S<sub>n</sub>) = n&sigma;&sup2; &rArr; SD(S<sub>n</sub>) = &sigma;&radic;n</span>
+                            </h4>
+                            <div class="proof-box">
+                                For any random variables <i>X<sub>1</sub>, ..., X<sub>n</sub></i> with variance <i>&sigma;&sup2;</i>, Bienaym&eacute;'s formula gives:<br>
+                                <div class="formula-block">Var(S_n) = sum_{i=1}^n Var(X_i) + sum_{i != j} Cov(X_i, X_j)</div>
+                                &bull; <b>Under Independence (or Uncorrelation):</b> Every covariance term <i>Cov(X<sub>i</sub>, X<sub>j</sub>) = 0</i>, leaving only the <i>n</i> diagonal variance terms: <i>Var(S<sub>n</sub>) = n&sigma;&sup2;</i>. Because standard deviation is the <i>square root</i> of variance, <b>SD(S<sub>n</sub>) = &sigma;&radic;n</b>.<br>
+                                &bull; <b>Consequence for Scaling:</b> Dividing <i>S<sub>n</sub></i> by <i>n</i> (LLN) gives <i>SD(X&#772;<sub>n</sub>) = &sigma;&radic;n / n = &sigma; / &radic;n &rarr; 0</i>; dividing by <i>&radic;n</i> (CLT) yields <i>Var(S<sub>n</sub> / &radic;n) = &sigma;&sup2;</i>, preserving a non-degenerate limit.<br>
+                                &bull; <b>When Independence Breaks (&rho; &gt; 0):</b> The <i>n(n&minus;1)</i> off-diagonal terms grow quadratically as <i>O(n&sup2;)</i>, so <i>SD(X&#772;<sub>n</sub>) &rarr; &sigma;&radic;&rho; &gt; 0</i> and collecting more data no longer eliminates estimation error!
+                            </div>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>3. Practical Meaning in Statistical Inference</span>
+                                <span class="badge">Confidence Intervals &amp; Sample Size Planning</span>
+                            </h4>
+                            <p>
+                                In statistical inference, the margin of error of a 95% confidence interval is <i>1.96 &sdot; &sigma; / &radic;n</i>.
+                                This <b>1/&radic;n law</b> explains the fundamental law of diminishing returns in data collection: to cut estimation error in <b>half</b>,
+                                you must collect <b>4&times; as many independent observations</b>; to gain one extra decimal digit of precision (10&times; smaller error), you need <b>100&times; as much data</b>.
+                            </p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+    </div>
+
+    <!-- Theoretical Guide Modal -->
+    <div class="modal-backdrop" id="help-modal">
+        <div class="modal-box">
+            <h2>Theoretical Guide: Modes of Convergence &amp; &radic;n Scaling</h2>
+
+            <h3>1. Formal Definitions of the Four Modes</h3>
+            <ul>
+                <li><b>Convergence in L&sup2; (Mean-Square):</b> <i>X<sub>n</sub> &rarr;<sup>L&sup2;</sup> X</i> iff <i>E[(X<sub>n</sub> - X)&sup2;] &rarr; 0</i> as <i>n &rarr; &infin;</i>.</li>
+                <li><b>Almost Sure Convergence (a.s.):</b> <i>X<sub>n</sub> &rarr;<sup>a.s.</sup> X</i> iff <i>P({&omega; : lim<sub>n&rarr;&infin;</sub> X<sub>n</sub>(&omega;) = X(&omega;)}) = 1</i>.</li>
+                <li><b>Convergence in Probability (P):</b> <i>X<sub>n</sub> &rarr;<sup>P</sup> X</i> iff for every <i>&epsilon; &gt; 0</i>, <i>lim<sub>n&rarr;&infin;</sub> P(|X<sub>n</sub> - X| &gt; &epsilon;) = 0</i>.</li>
+                <li><b>Convergence in Distribution (d):</b> <i>X<sub>n</sub> &rarr;<sup>d</sup> X</i> iff <i>lim<sub>n&rarr;&infin;</sub> F<sub>X<sub>n</sub></sub>(x) = F<sub>X</sub>(x)</i> at every continuity point <i>x</i> of <i>F<sub>X</sub></i>.</li>
+            </ul>
+
+            <h3>2. Why Do LLN and CLT Use Different Modes?</h3>
+            <p>
+                The <b>LLN</b> targets a degenerate constant <i>&mu;</i> and divides <i>S<sub>n</sub></i> by <i>n</i>, shrinking variance to <i>&sigma;&sup2;/n &rarr; 0</i> (giving L&sup2;, P, and a.s. convergence).
+                The <b>CLT</b> magnifies fluctuations by multiplying <i>(X&#772;<sub>n</sub> - &mu;)</i> by <i>&radic;n</i>, keeping variance equal to <i>&sigma;&sup2;</i>. Because the fluctuations remain random and never settle to a single fixed number on any sample path, convergence can only hold <b>in distribution</b>.
+            </p>
+
+            <h3>3. Why &radic;n Governs Independent Sums</h3>
+            <p>
+                Variances add linearly for independent (or pairwise uncorrelated) increments: <i>Var(&sum; X<sub>i</sub>) = &sum; Var(X<sub>i</sub>) = n&sigma;&sup2;</i>.
+                Because standard deviation is in original units (square root of variance), fluctuations scale as <b>&radic;n</b>, whereas the deterministic drift of a nonzero mean scales linearly as <b>n</b>.
+            </p>
+
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="btn btn-primary" id="btn-close-modal" type="button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/convergence.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
