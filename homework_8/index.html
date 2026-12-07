@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework 8: Conditional Probability, Bayes' Theorem &amp; Inference</title>
+    <meta name="description"
+        content="Conditional probability in probability theory vs statistics, Bayes' theorem, prior/likelihood/posterior updating, diagnostic examples, and Beta-Binomial Bayesian inference.">
+    <link rel="stylesheet" href="style/style.css">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <a href="../index.html" class="back-link" title="Back to main index">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Index</span>
+                </a>
+                <h1>Homework 8: Conditional Probability, Bayes' Theorem &amp; Statistical Inference</h1>
+                <p class="subtitle">Prior, Likelihood &amp; Posterior updating in discrete diagnostics and continuous Beta-Binomial models</p>
+            </div>
+            <div>
+                <button id="btn-help" class="btn btn-secondary" type="button">? Theoretical Guide</button>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="nav-tabs" aria-label="Homework sections">
+            <button class="tab-btn active" data-tab="pane-discrete" type="button">
+                1. Discrete Bayes &amp; Conditional Probability
+            </button>
+            <button class="tab-btn" data-tab="pane-continuous" type="button">
+                2. Continuous Bayesian Updating (Beta-Binomial)
+            </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: DISCRETE BAYES' THEOREM                            -->
+        <!-- ========================================================= -->
+        <section id="pane-discrete" class="tab-pane active">
+            <div class="layout">
+                <aside class="sidebar">
+                    <div class="card">
+                        <h3>Diagnostic Scenario &amp; Parameters</h3>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="select-scenario">Application Domain:</label>
+                            </div>
+                            <select id="select-scenario" class="select-input">
+                                <option value="medical" selected>Medical Screening (Base-Rate Fallacy)</option>
+                                <option value="ids">Cybersecurity IDS Intrusion Alert</option>
+                                <option value="spam">Email Spam Filter Classification</option>
+                                <option value="custom">Custom Probability Inputs</option>
+                            </select>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-prior">Prior Probability P(H):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-prior" min="0.001" max="0.90" step="0.001" value="0.01">
+                                <input type="number" id="input-prior" min="0.0005" max="0.999" step="0.001" value="0.01">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-tpr">Likelihood / Sensitivity P(E | H):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-tpr" min="0.05" max="0.999" step="0.005" value="0.99">
+                                <input type="number" id="input-tpr" min="0.01" max="0.999" step="0.005" value="0.99">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-fpr">False Positive Rate P(E | &not;H):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-fpr" min="0.001" max="0.50" step="0.001" value="0.05">
+                                <input type="number" id="input-fpr" min="0.001" max="0.99" step="0.001" value="0.05">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-seq-tests">Sequential Positive Tests (k):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-seq-tests" min="1" max="8" step="1" value="3">
+                                <input type="number" id="input-seq-tests" min="1" max="8" step="1" value="3">
+                            </div>
+                        </div>
+
+                        <button id="btn-run-discrete" class="btn btn-primary btn-full" type="button">
+                            Compute Bayesian Update
+                        </button>
+
+                        <div class="preset-group">
+                            <button class="btn-chip" data-scenario-preset="medical" type="button">Medical (1%)</button>
+                            <button class="btn-chip" data-scenario-preset="ids" type="button">IDS Alert (0.5%)</button>
+                            <button class="btn-chip" data-scenario-preset="spam" type="button">Spam (30%)</button>
+                        </div>
+                    </div>
+
+                    <div class="card card-accent">
+                        <h3>Diagnostic Metrics</h3>
+                        <p class="small-text" id="disc-desc">-</p>
+                        <table class="stats-table">
+                            <tbody>
+                                <tr>
+                                    <td>Bayes Factor P(E|H)/P(E|&not;H):</td>
+                                    <td id="disc-bf" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Negative Predictive Value P(&not;H|&not;E):</td>
+                                    <td id="disc-npv" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>False Omission Rate P(H|&not;E):</td>
+                                    <td id="disc-neg-post" class="mono">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </aside>
+
+                <main class="content">
+                    <div class="metrics-bar">
+                        <div class="metric-card">
+                            <span class="metric-label">Prior Belief P(H)</span>
+                            <span class="metric-value" id="m1-prior">-</span>
+                            <span class="metric-sub">Pre-evidence base rate</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Marginal Evidence P(E)</span>
+                            <span class="metric-value" id="m1-evidence">-</span>
+                            <span class="metric-sub">Law of Total Probability</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Posterior P(H | E)</span>
+                            <span class="metric-value" id="m1-post1">-</span>
+                            <span class="metric-sub" id="m1-post1-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Sequential Posterior</span>
+                            <span class="metric-value" id="m1-postk">-</span>
+                            <span class="metric-sub" id="m1-postk-sub">-</span>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Prior vs. Sequential Posterior Belief</h4>
+                                <span class="chart-tag">Bayesian Belief Revision</span>
+                            </div>
+                            <div id="chart-disc-bar" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Joint Probability Space Decomposition</h4>
+                                <span class="chart-tag">TP, FP, FN, TN</span>
+                            </div>
+                            <div id="chart-disc-joint" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Base-Rate Sensitivity Curve</h4>
+                                <span class="chart-tag">P(H | E) as a function of P(H)</span>
+                            </div>
+                            <div id="chart-disc-curve" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Sequential Updating Across k Positive Tests</h4>
+                                <span class="chart-tag">Yesterday's Posterior = Today's Prior</span>
+                            </div>
+                            <div id="chart-disc-seq" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <div class="conclusion-card">
+                        <h3>Conditional Probability, Bayes' Theorem &amp; Statistical Inference</h3>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>1. Exact Arithmetic of Current Update</span>
+                                <span class="badge" id="badge-discrete">-</span>
+                            </h4>
+                            <p id="discrete-analysis-text">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>2. Conditional Probability: Probability Theory vs. Statistics</span>
+                                <span class="badge">P(A | B) = P(A &cap; B) / P(B)</span>
+                            </h4>
+                            <p>
+                                In <b>probability theory</b>, conditional probability is an axiomatic measure restriction: given an event <i>B</i> with <i>P(B) &gt; 0</i>, we rescale probabilities to the new sample space <i>B</i> via <i>P(A|B) = P(A &cap; B)/P(B)</i>.
+                                In <b>statistics</b>, conditional probability links unobserved parameters or hypotheses <i>&theta;</i> to observed data <i>x</i>: the forward model <i>P(X=x | &theta;)</i> viewed as a function of <i>&theta;</i> is the <b>likelihood function</b>, while <i>P(&theta; | X=x)</i> is the <b>posterior distribution</b> used for inference.
+                            </p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>3. The Three Pillars of Bayesian Inference</span>
+                                <span class="badge">Posterior &prop; Likelihood &times; Prior</span>
+                            </h4>
+                            <div class="proof-box">
+                                <div class="formula-block">P(&theta; | D) = [ P(D | &theta;) &sdot; P(&theta;) ] / P(D), &nbsp; where P(D) = &int; P(D | &theta;) P(&theta;) d&theta;</div>
+                                &bull; <b>Prior P(&theta;):</b> Encodes domain knowledge or baseline uncertainty before seeing data.<br>
+                                &bull; <b>Likelihood P(D | &theta;):</b> Quantifies how plausible the observed data <i>D</i> is under each candidate hypothesis <i>&theta;</i>.<br>
+                                &bull; <b>Posterior P(&theta; | D):</b> Combines both coherently, providing full uncertainty quantification and acting seamlessly as the prior for the next batch of observations.
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: CONTINUOUS BETA-BINOMIAL UPDATING                  -->
+        <!-- ========================================================= -->
+        <section id="pane-continuous" class="tab-pane">
+            <div class="layout">
+                <aside class="sidebar">
+                    <div class="card">
+                        <h3>Beta-Binomial Model Controls</h3>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="select-prior-preset">Prior Distribution Preset:</label>
+                            </div>
+                            <select id="select-prior-preset" class="select-input">
+                                <option value="uniform">Uniform Beta(1, 1) (Flat)</option>
+                                <option value="jeffreys">Jeffreys Beta(0.5, 0.5)</option>
+                                <option value="informative" selected>Balanced Beta(4, 4) (Mean 0.5)</option>
+                                <option value="strong_wrong">Strong Skeptical Beta(2, 20)</option>
+                            </select>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-alpha0">Prior &alpha;<sub>0</sub> (Pseudo-Successes):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-alpha0" min="0.5" max="30" step="0.5" value="4">
+                                <input type="number" id="input-alpha0" min="0.2" max="100" step="0.5" value="4">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-beta0">Prior &beta;<sub>0</sub> (Pseudo-Failures):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-beta0" min="0.5" max="30" step="0.5" value="4">
+                                <input type="number" id="input-beta0" min="0.2" max="100" step="0.5" value="4">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-trials-n">Observed Trials (n):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-trials-n" min="1" max="200" step="1" value="25">
+                                <input type="number" id="input-trials-n" min="1" max="500" step="1" value="25">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-succ-k">Observed Successes (k):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-succ-k" min="0" max="25" step="1" value="18">
+                                <input type="number" id="input-succ-k" min="0" max="500" step="1" value="18">
+                            </div>
+                        </div>
+
+                        <button id="btn-run-beta" class="btn btn-primary btn-full" type="button">
+                            Update Posterior Distribution
+                        </button>
+
+                        <div class="preset-group">
+                            <button class="btn-chip" id="btn-sim-binom" type="button">Simulate Binomial(&theta;=0.70)</button>
+                        </div>
+                    </div>
+
+                    <div class="card card-secondary">
+                        <h3>Conjugate Posterior Summary</h3>
+                        <table class="stats-table">
+                            <tbody>
+                                <tr>
+                                    <td>Posterior Family:</td>
+                                    <td id="beta-post-params" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Posterior Std. Dev.:</td>
+                                    <td id="beta-post-sd" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Data Weight n/(n+&alpha;<sub>0</sub>+&beta;<sub>0</sub>):</td>
+                                    <td id="beta-data-weight" class="mono">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </aside>
+
+                <main class="content">
+                    <div class="metrics-bar">
+                        <div class="metric-card">
+                            <span class="metric-label">Prior Mean</span>
+                            <span class="metric-value" id="m2-prior-mean">-</span>
+                            <span class="metric-sub">&alpha;<sub>0</sub> / (&alpha;<sub>0</sub> + &beta;<sub>0</sub>)</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Sample MLE (&theta;&#770;)</span>
+                            <span class="metric-value" id="m2-mle">-</span>
+                            <span class="metric-sub" id="m2-mle-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Posterior Mean</span>
+                            <span class="metric-value" id="m2-post-mean">-</span>
+                            <span class="metric-sub" id="m2-post-mean-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">95% Credible Interval</span>
+                            <span class="metric-value" id="m2-ci">-</span>
+                            <span class="metric-sub">Exact central posterior quantiles</span>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Prior, Normalized Likelihood &amp; Posterior</h4>
+                                <span class="chart-tag">Conjugate Beta-Binomial Updating</span>
+                            </div>
+                            <div id="chart-beta-triad" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Prior Sensitivity on Same Data (k, n)</h4>
+                                <span class="chart-tag">Uniform vs. Balanced vs. Skeptical</span>
+                            </div>
+                            <div id="chart-beta-priors" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Sequential Posterior Mean &amp; 95% CI Shrinkage</h4>
+                                <span class="chart-tag">Concentration as Sample Size Grows</span>
+                            </div>
+                            <div id="chart-beta-seq" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Prior Weight vs. Data Weight</h4>
+                                <span class="chart-tag">w = m / (m + &alpha;<sub>0</sub> + &beta;<sub>0</sub>)</span>
+                            </div>
+                            <div id="chart-beta-weight" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <div class="conclusion-card">
+                        <h3>Applications, Advantages, Limitations &amp; Prior Influence</h3>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>1. Shrinkage &amp; Prior Influence Analysis</span>
+                                <span class="badge" id="badge-beta">-</span>
+                            </h4>
+                            <p id="beta-analysis-text">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>2. Practical Applications, Advantages &amp; Limitations of Bayesian Inference</span>
+                                <span class="badge">A/B Testing, Medicine, Security &amp; ML</span>
+                            </h4>
+                            <p>
+                                <b>Applications:</b> Medical diagnostic screening, A/B conversion rate estimation with small traffic, spam/intrusion classification, and Bayesian hyperparameter optimization.<br>
+                                <b>Advantages:</b> Yields exact finite-sample probability intervals (<i>Credible Intervals</i>: "95% probability that &theta; lies in [a, b]"), naturally regularizes sparse data via priors, and supports continuous sequential updating without peeking penalties.<br>
+                                <b>Limitations:</b> Strong or misspecified priors (e.g., Beta(2, 20) when true &theta; = 0.70) introduce finite-sample bias when <i>n</i> is small; furthermore, outside conjugate families (Beta-Binomial, Normal-Normal, Dirichlet-Multinomial), the normalizing integral <i>P(D)</i> is intractable and requires MCMC or variational approximations.
+                            </p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+    </div>
+
+    <!-- Theoretical Guide Modal -->
+    <div class="modal-backdrop" id="help-modal">
+        <div class="modal-box">
+            <h2>Theoretical Guide: Bayes' Theorem &amp; Statistical Inference</h2>
+
+            <h3>1. Derivation of Bayes' Theorem</h3>
+            <p>
+                From the definition of conditional probability, <i>P(H &cap; E) = P(E | H) P(H) = P(H | E) P(E)</i>.
+                Assuming <i>P(E) &gt; 0</i> and expanding the denominator by the Law of Total Probability over a partition <i>{H, &not;H}</i> gives:
+                <br>&emsp;<b>P(H | E) = P(E | H) P(H) / [ P(E | H) P(H) + P(E | &not;H) P(&not;H) ]</b>
+            </p>
+
+            <h3>2. Conjugate Beta-Binomial Updating</h3>
+            <p>
+                If <i>&theta; ~ Beta(&alpha;<sub>0</sub>, &beta;<sub>0</sub>)</i> and <i>k | &theta; ~ Binomial(n, &theta;)</i>, multiplying the prior density <i>&theta;<sup>&alpha;<sub>0</sub>-1</sup>(1-&theta;)<sup>&beta;<sub>0</sub>-1</sup></i> by the likelihood <i>&theta;<sup>k</sup>(1-&theta;)<sup>n-k</sup></i> yields the posterior kernel <b>&theta;<sup>&alpha;<sub>0</sub>+k-1</sup>(1-&theta;)<sup>&beta;<sub>0</sub>+n-k-1</sup></b>, which is immediately recognized as <b>Beta(&alpha;<sub>0</sub> + k, &beta;<sub>0</sub> + n - k)</b>.
+            </p>
+
+            <h3>3. Frequentist vs. Bayesian Interpretation</h3>
+            <p>
+                Frequentist inference treats <i>&theta;</i> as fixed and data as random; Bayesian inference treats observed data as fixed and represents epistemic uncertainty over <i>&theta;</i> via a probability distribution updated continuously as evidence arrives.
+            </p>
+
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="btn btn-primary" id="btn-close-modal" type="button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/bayes.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
