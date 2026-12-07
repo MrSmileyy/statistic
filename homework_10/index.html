@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework 10: Poisson Process, Cauchy&ndash;Schwarz/H&ouml;lder &amp; Parabolic Regression</title>
+    <meta name="description"
+        content="Poisson process simulation and theoretical proofs (Exponential interarrivals, Erlang arrivals), Cauchy-Schwarz and Holder inequalities, and parabolic regression R^2 vs Pearson r^2.">
+    <link rel="stylesheet" href="style/style.css">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <a href="../index.html" class="back-link" title="Back to main index">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Index</span>
+                </a>
+                <h1>Homework 10: Poisson Process, Inequalities &amp; Parabolic Regression</h1>
+                <p class="subtitle">Ex. 1A: Poisson(&lambda;) Arrivals &amp; Interarrivals &bull; Ex. 1B: Cauchy&ndash;Schwarz &amp; H&ouml;lder &bull; Ex. 2: Parabolic Regression R&sup2; vs. r&sup2;</p>
+            </div>
+            <div>
+                <button id="btn-help" class="btn btn-secondary" type="button">? Theoretical Guide</button>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="nav-tabs" aria-label="Homework sections">
+            <button class="tab-btn active" data-tab="pane-ex1a" type="button">
+                Exercise 1A: Poisson Process (&lambda;)
+            </button>
+            <button class="tab-btn" data-tab="pane-ex1b" type="button">
+                Exercise 1B: Cauchy&ndash;Schwarz &amp; H&ouml;lder
+            </button>
+            <button class="tab-btn" data-tab="pane-ex2" type="button">
+                Exercise 2: Parabolic Regression &amp; R&sup2;
+            </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1A: POISSON PROCESS                                   -->
+        <!-- ========================================================= -->
+        <section id="pane-ex1a" class="tab-pane active">
+            <div class="layout">
+                <aside class="sidebar">
+                    <div class="card">
+                        <h3>Poisson Process Parameters</h3>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-lambda">Arrival Rate (&lambda; events/unit time):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-lambda" min="0.2" max="8.0" step="0.2" value="2.0">
+                                <input type="number" id="input-lambda" min="0.2" max="10.0" step="0.2" value="2.0">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-horizon-t">Time Horizon (T):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-horizon-t" min="2" max="30" step="1" value="10">
+                                <input type="number" id="input-horizon-t" min="2" max="40" step="1" value="10">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-k-arrival">Target Arrival Index (k for S<sub>k</sub>):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-k-arrival" min="1" max="12" step="1" value="4">
+                                <input type="number" id="input-k-arrival" min="1" max="15" step="1" value="4">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-runs">Simulated Trajectories (M):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-runs" min="200" max="4000" step="100" value="1500">
+                                <input type="number" id="input-runs" min="100" max="5000" step="100" value="1500">
+                            </div>
+                        </div>
+
+                        <button id="btn-run-poisson" class="btn btn-primary btn-full" type="button">
+                            Simulate Poisson Process
+                        </button>
+
+                        <div class="preset-group">
+                            <button class="btn-chip" data-poisson-preset="low" type="button">Sparse (&lambda;=0.8)</button>
+                            <button class="btn-chip" data-poisson-preset="std" type="button">Standard (&lambda;=2.0)</button>
+                            <button class="btn-chip" data-poisson-preset="burst" type="button">High Rate (&lambda;=5.0)</button>
+                        </div>
+                    </div>
+
+                    <div class="card card-accent">
+                        <h3>Variance &amp; Equidispersion Check</h3>
+                        <table class="stats-table">
+                            <tbody>
+                                <tr>
+                                    <td>Var(&tau;) Emp / Theo (1/&lambda;&sup2;):</td>
+                                    <td id="diag-tau-var" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Var(S<sub>k</sub>) Emp / Theo (k/&lambda;&sup2;):</td>
+                                    <td id="diag-sk-var" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Dispersion Index Var(N)/E[N]:</td>
+                                    <td id="diag-equi" class="mono">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </aside>
+
+                <main class="content">
+                    <div class="metrics-bar">
+                        <div class="metric-card">
+                            <span class="metric-label">Mean Interarrival (&tau;&#772;)</span>
+                            <span class="metric-value" id="m1a-tau">-</span>
+                            <span class="metric-sub" id="m1a-tau-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Mean k-th Arrival (S&#772;<sub>k</sub>)</span>
+                            <span class="metric-value" id="m1a-sk">-</span>
+                            <span class="metric-sub" id="m1a-sk-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Mean Count N(T)</span>
+                            <span class="metric-value" id="m1a-nt-mean">-</span>
+                            <span class="metric-sub" id="m1a-nt-mean-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Var Count N(T)</span>
+                            <span class="metric-value" id="m1a-nt-var">-</span>
+                            <span class="metric-sub" id="m1a-nt-var-sub">-</span>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Sample Counting Paths N(t)</h4>
+                                <span class="chart-tag">Independent &amp; Stationary Increments</span>
+                            </div>
+                            <div id="chart-pois-paths" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Interarrival Times &tau;<sub>i</sub> vs. Exp(&lambda;)</h4>
+                                <span class="chart-tag">f(t) = &lambda; e<sup>-&lambda;t</sup></span>
+                            </div>
+                            <div id="chart-pois-inter" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">k-th Arrival Time S<sub>k</sub> vs. Erlang(k, &lambda;)</h4>
+                                <span class="chart-tag">Gamma(k, rate=&lambda;)</span>
+                            </div>
+                            <div id="chart-pois-sk" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Terminal Count N(T) vs. Poisson(&lambda;T)</h4>
+                                <span class="chart-tag">P(N(T)=n) = e<sup>-&lambda;T</sup>(&lambda;T)<sup>n</sup>/n!</span>
+                            </div>
+                            <div id="chart-pois-nt" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <div class="conclusion-card">
+                        <h3>Empirical Comparison &amp; Theoretical Proofs</h3>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>1. Simulation Verification</span>
+                                <span class="badge" id="badge-ex1a">-</span>
+                            </h4>
+                            <p id="ex1a-analysis-text">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>2. Proofs of the Three Theoretical Distributions</span>
+                                <span class="badge">Poisson(&lambda;t) &harr; Exp(&lambda;) &harr; Erlang(k, &lambda;)</span>
+                            </h4>
+                            <div class="proof-box">
+                                <b>(i) Counting Distribution N(t) ~ Poisson(&lambda;t):</b> From the infinitesimal postulates <i>P(N(t+h)-N(t)=1) = &lambda;h + o(h)</i> and independent increments, <i>p<sub>0</sub>(t+h) = p<sub>0</sub>(t)(1-&lambda;h) + o(h) &rArr; p<sub>0</sub>'(t) = -&lambda;p<sub>0</sub>(t) &rArr; p<sub>0</sub>(t) = e<sup>-&lambda;t</sup></i>. Similarly <i>p<sub>n</sub>'(t) = -&lambda;p<sub>n</sub>(t) + &lambda;p<sub>n-1</sub>(t)</i> solves uniquely by induction to <b>P(N(t) = n) = e<sup>-&lambda;t</sup>(&lambda;t)<sup>n</sup> / n!</b>.<br><br>
+                                <b>(ii) Interarrival Times &tau;<sub>i</sub> ~ Exp(&lambda;) (i.i.d.):</b> The first arrival satisfies <i>P(&tau;<sub>1</sub> &gt; t) = P(N(t) = 0) = e<sup>-&lambda;t</sup></i>, so <i>F<sub>&tau;<sub>1</sub></sub>(t) = 1 - e<sup>-&lambda;t</sup></i> (density <i>&lambda;e<sup>-&lambda;t</sup></i>). By independent and stationary increments after the stopping time <i>&tau;<sub>1</sub></i>, all subsequent <i>&tau;<sub>i</sub></i> are independent copies of <i>&tau;<sub>1</sub></i>.<br><br>
+                                <b>(iii) k-th Arrival Time S<sub>k</sub> = &sum;<sub>i=1</sub><sup>k</sup> &tau;<sub>i</sub> ~ Erlang(k, &lambda;):</b> Using the duality event <b>{S<sub>k</sub> &le; t} &equiv; {N(t) &ge; k}</b>:<br>
+                                <i>F<sub>S<sub>k</sub></sub>(t) = 1 - &sum;<sub>n=0</sub><sup>k-1</sup> e<sup>-&lambda;t</sup>(&lambda;t)<sup>n</sup>/n!</i>. Differentiating with respect to <i>t</i> telescopes every term except the last, yielding <b>f<sub>S<sub>k</sub></sub>(t) = &lambda;<sup>k</sup> t<sup>k-1</sup> e<sup>-&lambda;t</sup> / (k - 1)!</b> for <i>t &gt; 0</i>. &#9632;
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1B: CAUCHY-SCHWARZ & HOLDER'S INEQUALITY              -->
+        <!-- ========================================================= -->
+        <section id="pane-ex1b" class="tab-pane">
+            <div class="layout">
+                <aside class="sidebar">
+                    <div class="card">
+                        <h3>Vector Pair &amp; H&ouml;lder Exponent</h3>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="select-vec-preset">Vector Configuration Preset:</label>
+                            </div>
+                            <select id="select-vec-preset" class="select-input">
+                                <option value="random" selected>Random Vectors in R^n</option>
+                                <option value="parallel">Parallel (y = 2.5 x &rArr; Equality!)</option>
+                                <option value="orthogonal">Orthogonal (x &middot; y = 0)</option>
+                                <option value="centered_corr">Correlated Positive Pair</option>
+                                <option value="sparse_spike">Sparse Spike Vectors</option>
+                            </select>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-vec-dim">Vector Dimension (n):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-vec-dim" min="2" max="15" step="1" value="6">
+                                <input type="number" id="input-vec-dim" min="2" max="20" step="1" value="6">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-holder-p">H&ouml;lder Exponent (p &gt; 1):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-holder-p" min="1.1" max="8.0" step="0.1" value="2.0">
+                                <input type="number" id="input-holder-p" min="1.1" max="10.0" step="0.1" value="2.0">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-vec-x">Vector x (comma-separated):</label>
+                            </div>
+                            <input type="text" id="input-vec-x" class="select-input mono" value="1, 2, 3, 4, 5, 6">
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-vec-y">Vector y (comma-separated):</label>
+                            </div>
+                            <input type="text" id="input-vec-y" class="select-input mono" value="2, -1, 4, 0, 3, 2">
+                        </div>
+
+                        <button id="btn-run-ineq" class="btn btn-primary btn-full" type="button">
+                            Verify Inequalities
+                        </button>
+                        <button id="btn-regen-vec" class="btn btn-secondary btn-full" style="margin-top: 8px;" type="button">
+                            Regenerate Preset Vectors
+                        </button>
+                    </div>
+
+                    <div class="card card-secondary">
+                        <h3>Norms &amp; Conjugate Exponent</h3>
+                        <table class="stats-table">
+                            <tbody>
+                                <tr>
+                                    <td>Euclidean Norm ||x||<sub>2</sub>:</td>
+                                    <td id="ineq-norm2x" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Euclidean Norm ||y||<sub>2</sub>:</td>
+                                    <td id="ineq-norm2y" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Conjugate q = p / (p - 1):</td>
+                                    <td id="ineq-q-exp" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Angle &theta; = arccos(x&middot;y / ||x||||y||):</td>
+                                    <td id="ineq-theta" class="mono">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </aside>
+
+                <main class="content">
+                    <div class="metrics-bar">
+                        <div class="metric-card">
+                            <span class="metric-label">|x &middot; y| (LHS)</span>
+                            <span class="metric-value" id="m1b-dot">-</span>
+                            <span class="metric-sub">Absolute inner product</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">||x||<sub>2</sub> ||y||<sub>2</sub> (CS RHS)</span>
+                            <span class="metric-value" id="m1b-cs-bound">-</span>
+                            <span class="metric-sub">Cauchy&ndash;Schwarz upper bound</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">CS Tightness Ratio</span>
+                            <span class="metric-value" id="m1b-cs-ratio">-</span>
+                            <span class="metric-sub" id="m1b-cs-ratio-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">H&ouml;lder ||x||<sub>p</sub>||y||<sub>q</sub></span>
+                            <span class="metric-value" id="m1b-holder">-</span>
+                            <span class="metric-sub" id="m1b-holder-sub">-</span>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Discriminant Proof: Q(t) = ||x + t y||&sup2; &ge; 0</h4>
+                                <span class="chart-tag">Vertex Q(t*) &ge; 0 &hArr; CS Inequality</span>
+                            </div>
+                            <div id="chart-ineq-quad" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Young's Inequality Area Proof</h4>
+                                <span class="chart-tag">ab &le; a<sup>p</sup>/p + b<sup>q</sup>/q</span>
+                            </div>
+                            <div id="chart-ineq-young" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">H&ouml;lder Bound Across Conjugate Pairs (p, q)</h4>
+                                <span class="chart-tag">&sum;|x<sub>i</sub>y<sub>i</sub>| &le; ||x||<sub>p</sub>||y||<sub>q</sub></span>
+                            </div>
+                            <div id="chart-ineq-holder" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Why |r| &le; 1: Centered Vectors (u, v)</h4>
+                                <span class="chart-tag">r = (u&middot;v) / (||u||<sub>2</sub>||v||<sub>2</sub>)</span>
+                            </div>
+                            <div id="chart-ineq-corr" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <div class="conclusion-card">
+                        <h3>Rigorous Proofs of Cauchy&ndash;Schwarz, Normalization of r, and H&ouml;lder's Inequality</h3>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>1. Numerical Verification</span>
+                                <span class="badge" id="badge-ex1b">-</span>
+                            </h4>
+                            <p id="ex1b-analysis-text">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>2. Proof of Cauchy&ndash;Schwarz &amp; Why |r| &le; 1</span>
+                                <span class="badge">|x &middot; y| &le; ||x||<sub>2</sub> ||y||<sub>2</sub></span>
+                            </h4>
+                            <div class="proof-box">
+                                If <i>y = 0</i>, both sides are 0. Otherwise, for every <i>t &isin; &Ropf;</i>, non-negativity of the Euclidean norm gives:<br>
+                                <div class="formula-block">0 &le; ||x + t y||_2^2 = ||x||_2^2 + 2t(x &middot; y) + t^2 ||y||_2^2</div>
+                                Setting <i>t = -(x &middot; y) / ||y||_2^2</i> (or requiring the quadratic's discriminant &Delta; &le; 0) yields <i>0 &le; ||x||_2^2 - (x&middot;y)^2 / ||y||_2^2</i>, hence <b>|x &middot; y| &le; ||x||<sub>2</sub> ||y||<sub>2</sub></b>, with equality iff <i>x + ty = 0</i> (collinearity).<br>
+                                <b>Normalization of Pearson r:</b> Let <i>u<sub>i</sub> = x<sub>i</sub> - x&#772;</i> and <i>v<sub>i</sub> = y<sub>i</sub> - y&#772;</i>. Then <i>r = (u &middot; v) / (||u||<sub>2</sub> ||v||<sub>2</sub>)</i>, so Cauchy&ndash;Schwarz immediately guarantees <b>|r| &le; 1</b> (with <i>|r| = 1</i> iff <i>v = cu</i>, an exact affine relationship). &#9632;
+                            </div>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>3. Proof of H&ouml;lder's Inequality via Young's Inequality</span>
+                                <span class="badge">1/p + 1/q = 1, p,q &gt; 1</span>
+                            </h4>
+                            <div class="proof-box">
+                                <b>Step A (Young's Inequality):</b> Since <i>ln</i> is concave, for <i>a, b &gt; 0</i> and <i>1/p + 1/q = 1</i>:
+                                <i>ln(a<sup>p</sup>/p + b<sup>q</sup>/q) &ge; (1/p) ln(a<sup>p</sup>) + (1/q) ln(b<sup>q</sup>) = ln(ab) &rArr; ab &le; a<sup>p</sup>/p + b<sup>q</sup>/q</i>.<br>
+                                <b>Step B (H&ouml;lder):</b> Normalize <i>a<sub>i</sub> = |x<sub>i</sub>|/||x||<sub>p</sub></i> and <i>b<sub>i</sub> = |y<sub>i</sub>|/||y||<sub>q</sub></i> (so <i>&sum; a<sub>i</sub><sup>p</sup> = 1</i> and <i>&sum; b<sub>i</sub><sup>q</sup> = 1</i>). Summing Young's inequality over <i>i = 1, ..., n</i>:<br>
+                                <div class="formula-block">sum_i (|x_i y_i|) / (||x||_p ||y||_q) &le; (1/p) sum_i a_i^p + (1/q) sum_i b_i^q = 1/p + 1/q = 1</div>
+                                Multiplying through by <i>||x||<sub>p</sub> ||y||<sub>q</sub></i> proves <b>&sum;|x<sub>i</sub>y<sub>i</sub>| &le; ||x||<sub>p</sub> ||y||<sub>q</sub></b> (reducing to Cauchy&ndash;Schwarz when <i>p = q = 2</i>). &#9632;
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: PARABOLIC REGRESSION & R^2 VS r^2                  -->
+        <!-- ========================================================= -->
+        <section id="pane-ex2" class="tab-pane">
+            <div class="layout">
+                <aside class="sidebar">
+                    <div class="card">
+                        <h3>Dataset &amp; Curvature Controls</h3>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="select-para-preset">Dataset Preset:</label>
+                            </div>
+                            <select id="select-para-preset" class="select-input">
+                                <option value="symmetric_parabola" selected>Symmetric Parabola (r &approx; 0, R&sup2; &approx; 1)</option>
+                                <option value="monotonic_curve">Monotonic Quadratic Curve</option>
+                                <option value="pure_linear">Pure Linear Trend (c = 0 &rArr; R&sup2; = r&sup2;)</option>
+                                <option value="projectile">Projectile Trajectory y = 10x - 4.9x&sup2;</option>
+                                <option value="custom">Custom (X, Y) Data</option>
+                            </select>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-para-n">Sample Size (N):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-para-n" min="10" max="150" step="5" value="35">
+                                <input type="number" id="input-para-n" min="8" max="200" step="5" value="35">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-para-noise">Noise Std. Dev. (&sigma;):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-para-noise" min="0.00" max="2.50" step="0.05" value="0.35">
+                                <input type="number" id="input-para-noise" min="0.00" max="4.00" step="0.05" value="0.35">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="textarea-para-csv">Bivariate Points (x, y):</label>
+                            </div>
+                            <textarea id="textarea-para-csv" class="dataset-textarea" spellcheck="false"></textarea>
+                        </div>
+
+                        <button id="btn-run-para" class="btn btn-primary btn-full" type="button">
+                            Fit Linear &amp; Parabolic OLS
+                        </button>
+
+                        <div class="preset-group">
+                            <button class="btn-chip" data-para-preset="symmetric_parabola" type="button">Sym. Parabola</button>
+                            <button class="btn-chip" data-para-preset="monotonic_curve" type="button">Monotonic</button>
+                            <button class="btn-chip" data-para-preset="pure_linear" type="button">Pure Linear</button>
+                            <button class="btn-chip" data-para-preset="projectile" type="button">Projectile</button>
+                        </div>
+                    </div>
+
+                    <div class="card card-accent">
+                        <h3>Fitted OLS Equations</h3>
+                        <table class="stats-table">
+                            <tbody>
+                                <tr>
+                                    <td>Linear Fit:</td>
+                                    <td id="para-eq-lin" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Parabolic Fit:</td>
+                                    <td id="para-eq-quad" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Pearson r(x, y):</td>
+                                    <td id="para-rxy" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Adj R&sup2; (Quad vs Lin):</td>
+                                    <td id="para-adj-r2" class="mono">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </aside>
+
+                <main class="content">
+                    <div class="metrics-bar">
+                        <div class="metric-card">
+                            <span class="metric-label">Parabolic R&sup2;<sub>quad</sub></span>
+                            <span class="metric-value" id="m2-r2-quad">-</span>
+                            <span class="metric-sub" id="m2-r2-quad-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Linear r<sub>xy</sub>&sup2; (= R&sup2;<sub>lin</sub>)</span>
+                            <span class="metric-value" id="m2-r2-lin">-</span>
+                            <span class="metric-sub" id="m2-r2-lin-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Explained Gain &Delta;R&sup2;</span>
+                            <span class="metric-value" id="m2-delta-r2">-</span>
+                            <span class="metric-sub">R&sup2;<sub>quad</sub> - r<sub>xy</sub>&sup2; &ge; 0 always</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Corr(y, y&#770;<sub>quad</sub>)&sup2;</span>
+                            <span class="metric-value" id="m2-corr-yhat">-</span>
+                            <span class="metric-sub" id="m2-corr-yhat-sub">-</span>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Parabolic vs. Linear OLS Regression</h4>
+                                <span class="chart-tag">y = a + bx + cx&sup2; vs. y = &alpha; + &beta;x</span>
+                            </div>
+                            <div id="chart-para-fit" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Residual Patterns: Linear vs. Parabolic</h4>
+                                <span class="chart-tag">Curvature leaks into linear residuals</span>
+                            </div>
+                            <div id="chart-para-resid" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Variance Decomposition: SST = SSR + SSE</h4>
+                                <span class="chart-tag">R&sup2; = SSR / SST = 1 - SSE / SST</span>
+                            </div>
+                            <div id="chart-para-anova" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Observed y vs. Parabolic Prediction y&#770;<sub>quad</sub></h4>
+                                <span class="chart-tag">R&sup2;<sub>quad</sub> = Corr(y, y&#770;<sub>quad</sub>)&sup2;</span>
+                            </div>
+                            <div id="chart-para-yhat" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <div class="conclusion-card">
+                        <h3>Coefficient of Determination R&sup2;: Parabolic vs. Linear &amp; Coincidence Conditions</h3>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>1. Numerical Comparison on Current Dataset</span>
+                                <span class="badge" id="badge-ex2">-</span>
+                            </h4>
+                            <p id="ex2-analysis-text">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>2. When Does R&sup2;<sub>quad</sub> Coincide with r<sub>xy</sub>&sup2;?</span>
+                                <span class="badge">Nested Subspaces &amp; Orthogonal Projection</span>
+                            </h4>
+                            <div class="proof-box">
+                                1. <b>General Dominance (R&sup2;<sub>quad</sub> &ge; r<sub>xy</sub>&sup2;):</b> Because the linear span <i>span{1, x}</i> is a subspace of <i>span{1, x, x&sup2;}</i>, minimizing squared errors over the larger quadratic family can never increase SSE: <i>SSE<sub>quad</sub> &le; SSE<sub>lin</sub> &rArr; R&sup2;<sub>quad</sub> &ge; R&sup2;<sub>lin</sub> = r<sub>xy</sub>&sup2;</i>.<br><br>
+                                2. <b>Exact Coincidence Conditions (R&sup2;<sub>quad</sub> = r<sub>xy</sub>&sup2;):</b> Equality holds <i>if and only if</i> the quadratic projection adds zero reduction in SSE, which happens iff:<br>
+                                &emsp;&bull; <b>c&#770; = 0</b> (the orthogonalized quadratic feature <i>x&sup2; - proj<sub>span{1,x}</sub>(x&sup2;)</i> is orthogonal to the linear residual vector <i>y - y&#770;<sub>lin</sub></i>, e.g., pure linear data); or<br>
+                                &emsp;&bull; <b>Degenerate x-support</b> (&le; 2 distinct <i>x</i> values, so <i>x&sup2;</i> is already a linear combination of <i>1</i> and <i>x</i>).<br><br>
+                                3. <b>Why R&sup2;<sub>quad</sub> Still Equals Corr(y, y&#770;<sub>quad</sub>)&sup2;:</b> Even though <i>R&sup2;<sub>quad</sub> &ne; r<sub>xy</sub>&sup2;</i>, OLS with an intercept guarantees <i>&sum; e<sub>i</sub> = 0</i> and <i>&sum; y&#770;<sub>i</sub> e<sub>i</sub> = 0</i>, so <b>R&sup2;<sub>quad</sub> = SSR<sub>quad</sub> / SST = Corr(y, y&#770;<sub>quad</sub>)&sup2;</b> always holds! Finally, use <b>Adjusted R&sup2;</b> to penalize the extra parameter <i>c</i> against overfitting.
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+    </div>
+
+    <!-- Theoretical Guide Modal -->
+    <div class="modal-backdrop" id="help-modal">
+        <div class="modal-box">
+            <h2>Theoretical Guide: Poisson Process, Inequalities &amp; Parabolic Regression</h2>
+
+            <h3>1. Exercise 1A &mdash; Poisson Process</h3>
+            <p>
+                A homogeneous Poisson process <i>{N(t), t &ge; 0}</i> of rate <i>&lambda; &gt; 0</i> has <i>N(0) = 0</i>, independent stationary increments, and <i>N(t) ~ Poisson(&lambda;t)</i>.
+                Its interarrival times <i>&tau;<sub>i</sub></i> are i.i.d. <b>Exp(&lambda;)</b> (mean <i>1/&lambda;</i>, variance <i>1/&lambda;&sup2;</i>), and the <i>k</i>-th arrival time <i>S<sub>k</sub> = &sum;<sub>i=1</sub><sup>k</sup> &tau;<sub>i</sub></i> follows <b>Erlang(k, &lambda;)</b>.
+            </p>
+
+            <h3>2. Exercise 1B &mdash; Cauchy&ndash;Schwarz &amp; H&ouml;lder</h3>
+            <p>
+                Cauchy&ndash;Schwarz (<i>|x &middot; y| &le; ||x||<sub>2</sub>||y||<sub>2</sub></i>) bounds inner products in Euclidean spaces and directly implies Pearson correlation satisfies <i>|r| &le; 1</i>.
+                H&ouml;lder's inequality generalizes this to conjugate exponents <i>1/p + 1/q = 1</i> (<i>p, q &gt; 1</i>) via Young's inequality.
+            </p>
+
+            <h3>3. Exercise 2 &mdash; Parabolic R&sup2; vs. Pearson r&sup2;</h3>
+            <p>
+                In simple linear regression with intercept, <i>R&sup2;<sub>lin</sub> = r<sub>xy</sub>&sup2;</i>. In parabolic regression <i>y = a + bx + cx&sup2;</i>, <i>R&sup2;<sub>quad</sub> = 1 - SSE<sub>quad</sub>/SST &ge; r<sub>xy</sub>&sup2;</i>, coinciding with <i>r<sub>xy</sub>&sup2;</i> iff <i>c&#770; = 0</i>.
+                However, <i>R&sup2;<sub>quad</sub></i> always equals <b>Corr(y, y&#770;<sub>quad</sub>)&sup2;</b>.
+            </p>
+
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="btn btn-primary" id="btn-close-modal" type="button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/poisson.js"></script>
+    <script src="js/inequalities.js"></script>
+    <script src="js/parabola.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
