@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework 9: Correlation, Linear Regression &amp; Independence Proof</title>
+    <meta name="description"
+        content="Solving ordinary least squares regression (a and b) for both Y on X and X on Y, verifying r equals the geometric average of the regression slopes, and proving independence implies uncorrelation.">
+    <link rel="stylesheet" href="style/style.css">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <a href="../index.html" class="back-link" title="Back to main index">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Index</span>
+                </a>
+                <h1>Homework 9: Correlation, Dual Regression &amp; Independence Proof</h1>
+                <p class="subtitle">OLS derivation of (a, b), dual lines Y|X and X|Y, geometric mean r = &plusmn;&radic;(b<sub>YX</sub> b<sub>XY</sub>), and Independence &rArr; Uncorrelation</p>
+            </div>
+            <div>
+                <button id="btn-help" class="btn btn-secondary" type="button">? Theoretical Guide</button>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="nav-tabs" aria-label="Homework sections">
+            <button class="tab-btn active" data-tab="pane-regression" type="button">
+                1. Dual Regression Lines &amp; Geometric Mean r
+            </button>
+            <button class="tab-btn" data-tab="pane-proof" type="button">
+                2. Proof: Independence &rArr; Uncorrelation
+            </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: DUAL LINEAR REGRESSION                             -->
+        <!-- ========================================================= -->
+        <section id="pane-regression" class="tab-pane active">
+            <div class="layout">
+                <aside class="sidebar">
+                    <div class="card">
+                        <h3>Bivariate Dataset (X, Y)</h3>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="select-dataset">Preset Dataset:</label>
+                            </div>
+                            <select id="select-dataset" class="select-input">
+                                <option value="study_scores" selected>Study Hours vs. Exam Score (Positive r)</option>
+                                <option value="latency_load">Server Load vs. Latency (Moderate Positive)</option>
+                                <option value="price_demand">Unit Price vs. Demand (Negative r)</option>
+                                <option value="uncorrelated_noise">Uncorrelated Noise (r &approx; 0, Orthogonal)</option>
+                                <option value="custom">Custom (X, Y) Pairs</option>
+                            </select>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="textarea-csv">Data Points (x, y per line):</label>
+                            </div>
+                            <textarea id="textarea-csv" class="dataset-textarea" spellcheck="false"
+                                placeholder="x, y&#10;1.5, 52&#10;2.0, 56"></textarea>
+                        </div>
+
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="chk-residuals" checked>
+                            <span>Show vertical &amp; horizontal residual segments</span>
+                        </label>
+
+                        <button id="btn-analyze" class="btn btn-primary btn-full" type="button">
+                            Compute Both Regression Lines
+                        </button>
+
+                        <div class="input-row" style="margin-top: 14px; margin-bottom: 6px;">
+                            <div class="input-header">
+                                <label for="input-gen-rho">Synthetic Generator Target &rho;:</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-gen-rho" min="-0.98" max="0.98" step="0.02" value="0.80">
+                                <input type="number" id="input-gen-rho" min="-0.98" max="0.98" step="0.02" value="0.80">
+                            </div>
+                        </div>
+                        <button id="btn-gen-corr" class="btn btn-secondary btn-full" type="button">
+                            Generate Synthetic Dataset (N = 45)
+                        </button>
+                    </div>
+
+                    <div class="card card-accent">
+                        <h3>Geometric &amp; Algebraic Diagnostics</h3>
+                        <table class="stats-table">
+                            <tbody>
+                                <tr>
+                                    <td>Sample Size (n):</td>
+                                    <td id="diag-n" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Sample Covariance s<sub>XY</sub>:</td>
+                                    <td id="diag-cov" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Angle Between Lines:</td>
+                                    <td id="diag-angle" class="mono">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Identity Error |r - GM|:</td>
+                                    <td id="diag-err" class="mono">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </aside>
+
+                <main class="content">
+                    <div class="metrics-bar">
+                        <div class="metric-card">
+                            <span class="metric-label">Pearson Correlation (r)</span>
+                            <span class="metric-value" id="m1-r">-</span>
+                            <span class="metric-sub" id="m1-r-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Slope b<sub>YX</sub> (Y on X)</span>
+                            <span class="metric-value" id="m1-byx">-</span>
+                            <span class="metric-sub" id="m1-byx-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Slope b<sub>XY</sub> (X on Y)</span>
+                            <span class="metric-value" id="m1-bxy">-</span>
+                            <span class="metric-sub" id="m1-bxy-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Signed Geom. Mean</span>
+                            <span class="metric-value" id="m1-gm">-</span>
+                            <span class="metric-sub" id="m1-gm-sub">-</span>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Both Regression Lines: Y on X &amp; X on Y</h4>
+                                <span class="chart-tag">Vertical vs. Horizontal OLS</span>
+                            </div>
+                            <div id="chart-reg-dual" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Residual Diagnostics (Y on X)</h4>
+                                <span class="chart-tag">e<sub>i</sub> = y<sub>i</sub> - (a + b x<sub>i</sub>)</span>
+                            </div>
+                            <div id="chart-reg-resid" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">OLS Loss Surface S(a, b)</h4>
+                                <span class="chart-tag">Convex Paraboloid Minimum</span>
+                            </div>
+                            <div id="chart-reg-loss" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Angle Between Lines vs. |r|</h4>
+                                <span class="chart-tag">90&deg; at r = 0 &rarr; 0&deg; at |r| = 1</span>
+                            </div>
+                            <div id="chart-reg-angle" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <div class="conclusion-card">
+                        <h3>OLS Solution (a, b) &amp; Geometric Mean Verification</h3>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>1. Numerical Verification on Current Dataset</span>
+                                <span class="badge" id="badge-identity">-</span>
+                            </h4>
+                            <p id="reg-analysis-text">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>2. Solving the Regression Problem for a and b (Normal Equations)</span>
+                                <span class="badge">&part;S/&part;a = 0, &part;S/&part;b = 0</span>
+                            </h4>
+                            <div class="proof-box">
+                                Minimize <i>S(a, b) = &sum;<sub>i=1</sub><sup>n</sup> (y<sub>i</sub> - a - b x<sub>i</sub>)&sup2;</i>.<br>
+                                1. <b>&part;S/&part;a = -2 &sum; (y<sub>i</sub> - a - b x<sub>i</sub>) = 0</b> &rArr; <b>a = y&#772; - b x&#772;</b> (the line passes through the centroid).<br>
+                                2. Substituting <i>a</i> into <b>&part;S/&part;b = -2 &sum; x<sub>i</sub>(y<sub>i</sub> - y&#772; - b(x<sub>i</sub> - x&#772;)) = 0</b> yields:<br>
+                                <div class="formula-block">b_YX = S_XY / S_XX = r * (s_Y / s_X), &nbsp;&nbsp; a_YX = y_bar - b_YX * x_bar</div>
+                                Symmetrically, regressing <i>X</i> on <i>Y</i> minimizes <i>&sum; (x<sub>i</sub> - a<sub>XY</sub> - b<sub>XY</sub> y<sub>i</sub>)&sup2;</i>, giving:
+                                <div class="formula-block">b_XY = S_XY / S_YY = r * (s_X / s_Y), &nbsp;&nbsp; a_XY = x_bar - b_XY * y_bar</div>
+                            </div>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>3. Proof That r Is the Geometric Average of b<sub>YX</sub> and b<sub>XY</sub></span>
+                                <span class="badge">r = sgn(b<sub>YX</sub>)&radic;(b<sub>YX</sub> &sdot; b<sub>XY</sub>)</span>
+                            </h4>
+                            <p>
+                                Multiplying the two slopes immediately cancels the standard deviations <i>s<sub>X</sub></i> and <i>s<sub>Y</sub></i>:<br>
+                                &emsp;<b>b<sub>YX</sub> &sdot; b<sub>XY</sub> = (S<sub>XY</sub> / S<sub>XX</sub>) &sdot; (S<sub>XY</sub> / S<sub>YY</sub>) = S<sub>XY</sub>&sup2; / (S<sub>XX</sub> S<sub>YY</sub>) = r&sup2;</b>.<br>
+                                Since <i>S<sub>XX</sub> &gt; 0</i> and <i>S<sub>YY</sub> &gt; 0</i>, both slopes always share the exact sign of <i>S<sub>XY</sub></i> (and <i>r</i>).
+                                Taking the square root with that common sign recovers <b>r = sgn(S<sub>XY</sub>) &radic;(b<sub>YX</sub> &sdot; b<sub>XY</sub>)</b> identically!
+                            </p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: PROOF INDEPENDENCE => UNCORRELATION                -->
+        <!-- ========================================================= -->
+        <section id="pane-proof" class="tab-pane">
+            <div class="layout">
+                <aside class="sidebar">
+                    <div class="card">
+                        <h3>Counterexample Lab (Converse Fails!)</h3>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="select-counter">Joint Distribution Model:</label>
+                            </div>
+                            <select id="select-counter" class="select-input">
+                                <option value="parabola" selected>Parabola: Y = X&sup2;, X ~ U(-2, 2)</option>
+                                <option value="circle">Unit Circle: (cos &theta;, sin &theta;)</option>
+                                <option value="cross">Symmetric Cross: Y = &plusmn;X</option>
+                                <option value="independent">Independent: X, Y ~ N(0, 1)</option>
+                            </select>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-header">
+                                <label for="input-counter-n">Sample Size (N):</label>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="range-counter-n" min="100" max="1500" step="50" value="450">
+                                <input type="number" id="input-counter-n" min="80" max="2000" step="50" value="450">
+                            </div>
+                        </div>
+
+                        <button id="btn-run-counter" class="btn btn-primary btn-full" type="button">
+                            Sample &amp; Test Dependence
+                        </button>
+
+                        <div class="preset-group">
+                            <button class="btn-chip" data-counter-preset="parabola" type="button">Parabola</button>
+                            <button class="btn-chip" data-counter-preset="circle" type="button">Circle</button>
+                            <button class="btn-chip" data-counter-preset="cross" type="button">X-Cross</button>
+                            <button class="btn-chip" data-counter-preset="independent" type="button">True Indep</button>
+                        </div>
+                    </div>
+
+                    <div class="card card-secondary">
+                        <h3>Formal Proof: Independence &rArr; Uncorrelation</h3>
+                        <p class="small-text">
+                            <b>Theorem:</b> If <i>X</i> and <i>Y</i> are independent random variables with finite second moments, then <i>Cov(X, Y) = 0</i> and <i>&rho;(X, Y) = 0</i>.
+                        </p>
+                        <div class="proof-box" style="font-size: 0.83rem;">
+                            <b>1. Expectation Factorization:</b><br>
+                            By independence, <i>f<sub>X,Y</sub>(x,y) = f<sub>X</sub>(x)f<sub>Y</sub>(y)</i> (or <i>p<sub>X,Y</sub>(x,y) = p<sub>X</sub>(x)p<sub>Y</sub>(y)</i>). By Fubini's theorem:<br>
+                            <i>E[XY] = &int;&int; xy f<sub>X</sub>(x)f<sub>Y</sub>(y) dx dy = (&int; x f<sub>X</sub>(x) dx)(&int; y f<sub>Y</sub>(y) dy) = E[X]E[Y]</i>.<br><br>
+                            <b>2. Covariance Vanishes:</b><br>
+                            <i>Cov(X, Y) = E[XY] - E[X]E[Y] = E[X]E[Y] - E[X]E[Y] = 0</i>.<br><br>
+                            <b>3. Correlation Vanishes:</b><br>
+                            <i>&rho;(X, Y) = Cov(X, Y) / (&sigma;<sub>X</sub> &sigma;<sub>Y</sub>) = 0</i>. &#9632;
+                        </div>
+                    </div>
+                </aside>
+
+                <main class="content">
+                    <div id="counter-banner" class="decision-banner decision-dependent">
+                        <span id="counter-banner-text">Loading counterexample...</span>
+                        <span id="counter-banner-badge" class="mono" style="font-weight: 700;"></span>
+                    </div>
+
+                    <div class="metrics-bar">
+                        <div class="metric-card">
+                            <span class="metric-label">Pearson Correlation (r)</span>
+                            <span class="metric-value" id="m2-r">-</span>
+                            <span class="metric-sub">Linear dependence only</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">4&times;4 Grid &chi;&sup2; Statistic</span>
+                            <span class="metric-value" id="m2-chi2">-</span>
+                            <span class="metric-sub" id="m2-chi2-sub">-</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Mutual Information I(X; Y)</span>
+                            <span class="metric-value" id="m2-mi">-</span>
+                            <span class="metric-sub">0 iff X &perp; Y (nats)</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Normalized MI (NMI)</span>
+                            <span class="metric-value" id="m2-nmi">-</span>
+                            <span class="metric-sub">General dependence [0, 100%]</span>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Scatter Plot &amp; Flat Linear OLS Fit</h4>
+                                <span class="chart-tag">r &approx; 0 despite structure</span>
+                            </div>
+                            <div id="chart-indep-scatter" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Joint vs. Product Heatmap: P(X,Y) - P(X)P(Y)</h4>
+                                <span class="chart-tag">Zero everywhere iff independent</span>
+                            </div>
+                            <div id="chart-indep-heat" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Conditional E[Y | X] &amp; SD(Y | X)</h4>
+                                <span class="chart-tag">Non-constant &rArr; Dependent</span>
+                            </div>
+                            <div id="chart-indep-cond" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <div class="chart-header">
+                                <h4 class="chart-title">Linear |r| vs. Mutual Information (NMI)</h4>
+                                <span class="chart-tag">Detecting nonlinear dependence</span>
+                            </div>
+                            <div id="chart-indep-bar" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <div class="conclusion-card">
+                        <h3>Why the Converse Fails (and the Bivariate Normal Exception)</h3>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>1. Experiment Summary</span>
+                                <span class="badge" id="badge-counter">-</span>
+                            </h4>
+                            <p id="counter-analysis-text">-</p>
+                        </div>
+
+                        <div class="conclusion-block">
+                            <h4>
+                                <span>2. When Does Uncorrelation Imply Independence?</span>
+                                <span class="badge">Jointly Gaussian Case</span>
+                            </h4>
+                            <p>
+                                In general, <b>Uncorrelation (&rho; = 0) &nrArr; Independence</b>. Pearson's <i>r</i> only measures <i>linear</i> association: any symmetric nonlinear relation (<i>Y = X&sup2;</i>, circles, crosses) balances positive and negative cross-products <i>(x - x&#772;)(y - y&#772;)</i> so they cancel to zero.
+                                A famous special exception is the <b>Jointly Normal (Bivariate Gaussian)</b> distribution: because its joint PDF depends on <i>(X, Y)</i> solely through the covariance matrix, setting <b>&rho; = 0</b> factors the exponential density into <i>f<sub>X</sub>(x)f<sub>Y</sub>(y)</i>, making <i>X</i> and <i>Y</i> independent.
+                            </p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+    </div>
+
+    <!-- Theoretical Guide Modal -->
+    <div class="modal-backdrop" id="help-modal">
+        <div class="modal-box">
+            <h2>Theoretical Guide: Correlation, Dual Regression &amp; Independence</h2>
+
+            <h3>1. Why Are There Two Different Regression Lines?</h3>
+            <p>
+                Ordinary Least Squares is asymmetric unless variables are standardized and perfectly correlated.
+                Regressing <i>Y</i> on <i>X</i> minimizes <b>vertical</b> squared residuals <i>&sum;(y<sub>i</sub> - y&#770;<sub>i</sub>)&sup2;</i>,
+                whereas regressing <i>X</i> on <i>Y</i> minimizes <b>horizontal</b> squared residuals <i>&sum;(x<sub>i</sub> - x&#770;<sub>i</sub>)&sup2;</i>.
+                Both lines always intersect at the centroid <i>(x&#772;, y&#772;)</i>, and they coincide if and only if <i>|r| = 1</i>.
+            </p>
+
+            <h3>2. Geometric Mean Identity</h3>
+            <p>
+                Because <i>b<sub>YX</sub> = r(s<sub>Y</sub>/s<sub>X</sub>)</i> and <i>b<sub>XY</sub> = r(s<sub>X</sub>/s<sub>Y</sub>)</i>,
+                their product equals <i>r&sup2;</i>, proving that <b>r = sgn(b<sub>YX</sub>)&radic;(b<sub>YX</sub>b<sub>XY</sub>)</b>.
+            </p>
+
+            <h3>3. Independence vs. Uncorrelation</h3>
+            <p>
+                Independence is a statement about the <i>entire joint distribution</i> (<i>E[g(X)h(Y)] = E[g(X)]E[h(Y)]</i> for all measurable functions <i>g, h</i>). Uncorrelation only checks the single linear pair <i>g(x)=x, h(y)=y</i>.
+            </p>
+
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="btn btn-primary" id="btn-close-modal" type="button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/regression.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
